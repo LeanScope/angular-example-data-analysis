@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.11.2 — 2026-12-25
+
+- **The example questions and the loading line come from the library.** The example cards, their
+  drawer and the loading line were copies this app shared with the group discussion. They are
+  now `ls-chat-examples` and `ls-chat-examples-drawer` (`@leanscope/app-kit-angular/chat`)
+  and `ds-loading-line` (`…/design-system`). Nothing changes on the screen. The question field
+  stays here: it also takes answer values dragged from the catalog.
+- The app installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.3.
+
 ## 0.11.1 — 2026-12-25
 
 - **The build scripts come from a package.** The copies in `scripts/` (`run-ng`, `sync-env`,
