@@ -83,14 +83,12 @@
       }
 
       @if (facade.context().pending; as pending) {
-        <div #turn class="thinking" animate.enter="card-enter" aria-live="polite">
-          <p class="q"><ds-icon name="spark" /> {{ pending }}</p>
-          <p class="activity">
-            <ds-loading-line /> {{ facade.context().activity ?? 'Fragebogen lesen, Daten abfragen, Ergebnis gewichten' }} …
-            <span class="elapsed">{{ elapsed() }} s</span>
-          </p>
-          <ds-skeleton />
-        </div>
+        <ls-chat-thinking-card
+          #turn
+          [question]="pending"
+          [activity]="facade.context().activity ?? 'Fragebogen lesen, Daten abfragen, Ergebnis gewichten'"
+          animate.enter="card-enter"
+        />
       }
 
       @if (drawer() === 'builder') {

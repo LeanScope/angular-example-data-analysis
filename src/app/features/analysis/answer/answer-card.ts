@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { LsChatAnswerCard } from '@leanscope/app-kit-angular/chat';
 import { DsButton, DsChip, DsCodePill, DsIcon, DsMarkdown } from '@leanscope/app-kit-angular/design-system';
 import { ChartComponent } from '../../shared/chart/chart.component';
 import { formatValue } from '../../shared/chart/finding-to-option';
@@ -10,13 +11,9 @@ import type { AnswerRecord } from '../state/analysis.machine';
 @Component({
   selector: 'app-answer-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChartComponent, DsButton, DsChip, DsCodePill, DsIcon, DsMarkdown, VariablePills, VariableText],
+  imports: [LsChatAnswerCard, ChartComponent, DsButton, DsChip, DsCodePill, DsIcon, DsMarkdown, VariablePills, VariableText],
   templateUrl: './answer-card.html',
   styleUrl: './answer-card.scss',
-  host: {
-    '[class.focused]': 'focused()',
-    '[style.view-transition-name]': "'finding-' + answer().id",
-  },
 })
 export class AnswerCard {
   readonly answer = input.required<AnswerRecord>();

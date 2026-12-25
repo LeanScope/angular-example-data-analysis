@@ -3,7 +3,6 @@ import {
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   Injector,
   effect,
@@ -16,8 +15,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LsChatExamples, LsChatExamplesDrawer } from '@leanscope/app-kit-angular/chat';
-import { DsButton, DsIcon, DsLoadingLine, DsSkeleton } from '@leanscope/app-kit-angular/design-system';
+import { LsChatExamples, LsChatExamplesDrawer, LsChatThinkingCard } from '@leanscope/app-kit-angular/chat';
+import { DsButton, DsIcon } from '@leanscope/app-kit-angular/design-system';
 import { SessionLed } from '@leanscope/app-kit-angular/ui';
 import { APP_VERSION } from '../shared/app-version';
 import { ReportView } from '../report/report-view';
@@ -35,7 +34,7 @@ import { AnalysisFacade } from './state/analysis.facade';
 @Component({
   selector: 'app-analyse-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AnswerCard, AskBar, BoardView, CatalogPanel, CrosstabBuilder, DsButton, DsIcon, DsSkeleton, LsChatExamples, LsChatExamplesDrawer, DsLoadingLine, ReportView, SessionLed, SessionProblemBanner],
+  imports: [AnswerCard, AskBar, BoardView, CatalogPanel, CrosstabBuilder, DsButton, DsIcon, LsChatExamples, LsChatExamplesDrawer, LsChatThinkingCard, ReportView, SessionLed, SessionProblemBanner],
   templateUrl: './analyse-page.html',
   styleUrl: './analyse-page.scss',
 })
@@ -71,17 +70,7 @@ export class AnalysePage implements OnInit {
   protected readonly welcome = computed(() => this.facade.answers().length === 0 && !this.facade.context().pending);
   protected readonly lastId = computed(() => this.facade.answers().at(-1)?.id ?? null);
 
-  /** Seconds since the question was sent (the hosted server reports no tool steps). */
-  protected readonly elapsed = signal(0);
-
   constructor() {
-    let timer: ReturnType<typeof setInterval> | undefined;
-    effect(() => {
-      clearInterval(timer);
-      this.elapsed.set(0);
-      if (this.facade.context().pending) timer = setInterval(() => this.elapsed.update((s) => s + 1), 1000);
-    });
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
     this.followLatest();
 
     // Dragging an answer value: the builder drawer hides the question field, so it closes.
