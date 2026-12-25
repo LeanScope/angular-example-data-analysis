@@ -1,0 +1,51 @@
+{
+  "name": "angular-example-data-analysis",
+  "version": "0.11.1",
+  "scripts": {
+    "ng": "ng",
+    "start": "leanscope-ng serve --open",
+    "build": "leanscope-ng build",
+    "watch": "leanscope-ng build --watch --configuration development",
+    "test": "leanscope-check-brand && leanscope-ng test",
+    "connect:claude": "leanscope-env --claude",
+    "update:plugin": "leanscope-update-plugin",
+    "check:brand": "leanscope-check-brand",
+    "inspect:mcp": "npx -y @modelcontextprotocol/inspector@latest",
+    "check:token": "leanscope-check-token"
+  },
+  "private": true,
+  "packageManager": "npm@11.19.1",
+  "dependencies": {
+    "@angular/cdk": "^22.2.5",
+    "@angular/common": "^22.2.0",
+    "@angular/compiler": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/platform-browser": "^22.2.0",
+    "@angular/router": "^22.2.0",
+    "@leanscope/app-kit-angular": "https://github.com/LeanScope/leanscope-app-kit/releases/download/v1.0.0-rc.2/leanscope-app-kit-angular-1.0.0-rc.2.tgz",
+    "@xstate/store": "^4.3.0",
+    "dompurify": "^3.4.17",
+    "echarts": "^6.1.0",
+    "gsap": "^3.15.0",
+    "marked": "^18.1.2",
+    "qrcode": "^1.5.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "xstate": "^5.33.3"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.2.5",
+    "@angular/cli": "^22.2.5",
+    "@angular/compiler-cli": "^22.2.0",
+    "@leanscope/app-kit-utils": "https://github.com/LeanScope/leanscope-app-kit/releases/download/v1.0.0-rc.2/leanscope-app-kit-utils-1.0.0-rc.2.tgz",
+    "@types/qrcode": "^1.5.6",
+    "jsdom": "^30.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  }
+}

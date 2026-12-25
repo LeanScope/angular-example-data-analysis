@@ -1,0 +1,102 @@
+<div class="toolbar">
+  <span class="meta">{{ ordered().length }} Erkenntnisse · {{ version() ? 'v' + version()!.version : 'Entwurf' }}</span>
+  @if (exportState().error) { <span class="error" role="alert">{{ exportState().error }}</span> }
+  <button ds-button type="button" (click)="exportPdf()" [disabled]="exportState().busy || !ordered().length">
+    <ds-icon name="download" /> {{ exportState().busy ? 'Wird vorbereitet …' : 'Als PDF exportieren' }}
+  </button>
+</div>
+
+@if (!ordered().length) {
+  <p class="empty">Der Report entsteht aus den angepinnten Erkenntnissen. <button type="button" class="link" (click)="backToAsk.emit()">Zu den Fragen</button></p>
+} @else {
+  <div class="pages">
+    <!-- 1. Cover -->
+    <section class="page cover">
+      <img class="logo" [src]="brand().wordmark ?? brand().logo" [alt]="brand().name" />
+      <p class="kicker">{{ brand().name }}</p>
+      <h1>{{ board().title }}</h1>
+      <p class="sub">Entscheidungsvorlage · {{ date }} · {{ version() ? 'Version ' + version()!.version : 'Entwurf' }}</p>
+      <footer>{{ brand().reportFooter }}</footer>
+    </section>
+
+    <!-- 2. Executive summary -->
+    <section class="page">
+      <header class="page-head"><span>Zusammenfassung</span><span>{{ board().title }}</span></header>
+      <h2>Das Wichtigste auf einen Blick</h2>
+      <div class="summary">
+        @for (block of blocks(); track block.name) {
+          <div class="block">
+            <h3>{{ block.name }}</h3>
+            @for (tile of block.tiles; track tile.id) {
+              <article>
+                <h4>{{ tile.finding.title }}</h4>
+                <p>{{ tile.takeaway }}</p>
+                @if (tile.recommendation) { <p class="rec">→ {{ tile.recommendation }}</p> }
+              </article>
+            }
+          </div>
+        }
+      </div>
+      <footer class="page-foot">{{ brand().reportFooter }}</footer>
+    </section>
+
+    <!-- 3. One page per finding -->
+    @for (tile of ordered(); track tile.id; let i = $index) {
+      <section class="page finding">
+        <header class="page-head"><span>{{ tile.block || 'Erkenntnis' }} · {{ i + 1 }}/{{ ordered().length }}</span><span>{{ board().title }}</span></header>
+        <h2>{{ tile.finding.title }}</h2>
+        <p class="takeaway">{{ tile.takeaway }}</p>
+        <div class="body">
+          @if (tile.finding.chart) {
+            <div class="chart">
+              <app-chart [finding]="tile.finding" (rendered)="chartDrawn(tile.id)" />
+              <button class="svg" type="button" (click)="downloadSvg(tile, i)"><ds-icon name="download" /> SVG</button>
+            </div>
+          } @else if (tile.finding.table; as t) {
+            <div class="table-wrap">
+              <table>
+                <thead><tr>@for (c of t.columns; track $index) { <th>{{ c }}</th> }</tr></thead>
+                <tbody>
+                  @for (row of t.rows; track $index) {
+                    <tr>@for (v of row; track $index) { <td [class.num]="typeof v === 'number'">{{ cell(tile, v) }}</td> }</tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          <aside>
+            @if (tile.recommendation) {
+              <div class="rec-box"><strong>Handlungsempfehlung</strong>{{ tile.recommendation }}</div>
+            }
+            <dl>
+              <dt>Frage</dt><dd><app-variable-text [text]="tile.question" /></dd>
+              <dt>Variablen</dt><dd><app-variable-pills [columns]="tile.finding.source.columns" /></dd>
+              <dt>Basis</dt><dd>{{ tile.finding.population.description }}@if (tile.finding.population.n != null) { (n = {{ tile.finding.population.n }}) }</dd>
+              @if (tile.finding.population.filters.length) {
+                <dt>Filter</dt>
+                <dd>@for (f of tile.finding.population.filters; track f.variable) { {{ f.label }}: {{ f.values.join(', ') }}<br /> }</dd>
+              }
+              <dt>Gewichtung</dt><dd>{{ weightLine(tile) }}</dd>
+            </dl>
+          </aside>
+        </div>
+        <footer class="page-foot">Quelle: {{ tile.finding.source.tables.join(', ') }} · {{ tile.finding.source.columns.slice(0, 8).join(', ') }}@if (tile.finding.source.columns.length > 8) { … }</footer>
+      </section>
+    }
+
+    <!-- 4. Method appendix -->
+    <section class="page appendix">
+      <header class="page-head"><span>Anhang</span><span>{{ board().title }}</span></header>
+      <h2>Methode und Datengrundlage</h2>
+      <p>Alle Zahlen stammen aus schreibgeschützten Abfragen auf dem Befragungsdatensatz. Codes wurden anhand des Fragebogens in Antworttexte übersetzt; fehlende und ausgeschlossene Antworten sind in der jeweiligen Basis berücksichtigt.</p>
+      @for (tile of ordered(); track tile.id; let i = $index) {
+        <div class="method">
+          <h4>{{ i + 1 }}. {{ tile.finding.title }}</h4>
+          <p>{{ tile.finding.weight.note || weightLine(tile) }}</p>
+          @if (tile.finding.source.query) { <pre>{{ tile.finding.source.query }}</pre> }
+        </div>
+      }
+      <footer class="page-foot">{{ brand().reportFooter }}</footer>
+    </section>
+  </div>
+}

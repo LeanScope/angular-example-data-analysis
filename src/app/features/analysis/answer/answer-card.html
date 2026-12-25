@@ -1,0 +1,80 @@
+<p class="question"><ds-icon name="spark" /> <app-variable-text [text]="answer().question" /></p>
+
+@if (finding(); as f) {
+  <header class="head">
+    <h3>{{ f.title }}</h3>
+    <div class="actions">
+      @if (f.chart && f.table) {
+        <button ds-button variant="ghost" size="icon" type="button" (click)="showTable.set(!showTable())"
+          [attr.aria-label]="showTable() ? 'Diagramm zeigen' : 'Tabelle zeigen'" [attr.aria-pressed]="showTable()">
+          <ds-icon [name]="showTable() ? 'chart' : 'table'" />
+        </button>
+      }
+      @if (canRefine()) {
+        <button ds-button variant="secondary" size="sm" type="button" (click)="refine.emit()">
+          <ds-icon name="filter" /> Vertiefen
+        </button>
+      }
+      <button ds-button [variant]="pinned() ? 'secondary' : 'primary'" size="sm" type="button" (click)="pin.emit()"
+        [attr.aria-pressed]="pinned()">
+        <ds-icon [name]="pinned() ? 'unpin' : 'pin'" /> {{ pinned() ? 'Gepinnt' : 'Anpinnen' }}
+      </button>
+    </div>
+  </header>
+
+  @if (variableColumns().length) {
+    <app-variable-pills class="vars" [columns]="variableColumns()" />
+  }
+
+  <p class="takeaway">{{ f.takeaway }}</p>
+
+  @if (f.chart && !showTable()) {
+    <div class="chart"><app-chart [finding]="f" /></div>
+  } @else if (f.table) {
+    <div class="table-wrap">
+      <table>
+        <thead><tr>@for (c of f.table.columns; track $index) { <th>{{ c }}</th> }</tr></thead>
+        <tbody>
+          @for (row of f.table.rows; track $index) {
+            <tr>@for (v of row; track $index) { <td [class.num]="typeof v === 'number'">{{ cell(v) }}</td> }</tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (f.recommendation) {
+    <p class="recommendation"><strong>Empfehlung</strong> {{ f.recommendation }}</p>
+  }
+
+  <footer class="basis">
+    <span>{{ f.population.description }}@if (f.population.n != null) { · n = {{ f.population.n }} }</span>
+    <span>{{ weightLine() }}</span>
+    @for (filter of filters(); track filter.variable) {
+      @let look = style.byColumn(filter.variable);
+      <ds-chip tone="neutral">@if (look) {<ds-code-pill [code]="look.code" [tone]="look.tone" /> }{{ filter.label }}: {{ filter.values.join(', ') }}</ds-chip>
+    }
+    <button class="link" type="button" (click)="showDetails.set(!showDetails())" [attr.aria-expanded]="showDetails()">
+      {{ showDetails() ? 'Weniger' : 'Quelle & Details' }}
+    </button>
+  </footer>
+
+  @if (showDetails()) {
+    <div class="details" animate.enter="reveal">
+      @if (answer().text) { <ds-markdown [text]="answer().text" /> }
+      <p class="source">
+        <strong>Quelle:</strong> {{ f.source.tables.join(', ') }} · Spalten {{ f.source.columns.join(', ') }}
+      </p>
+      <p class="source">
+        <strong>Variablen:</strong> <app-variable-pills [columns]="f.source.columns" />
+      </p>
+      @if (f.weight.note) { <p class="source"><strong>Gewichtung:</strong> {{ f.weight.note }}</p> }
+      @if (f.source.query) { <pre><code>{{ f.source.query }}</code></pre> }
+    </div>
+  }
+} @else {
+  <div class="plain">
+    <ds-markdown [text]="answer().text || 'Keine Antwort erhalten.'" />
+    @if (answer().problem) { <p class="problem">{{ answer().problem }}</p> }
+  </div>
+}

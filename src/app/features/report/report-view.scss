@@ -1,0 +1,346 @@
+// A4 landscape: 297 × 210 mm. Screen shows the same pages on a grey desk, so what you see is
+// what the PDF gets.
+:host {
+  // Fills the analyse page below its header and scrolls on its own.
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--color-surface-sunken);
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+
+  .meta {
+    margin-left: auto;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .error {
+    color: var(--color-danger);
+    font-size: var(--text-sm);
+  }
+}
+
+.empty {
+  margin: var(--space-8) auto;
+  color: var(--color-muted);
+  text-align: center;
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
+.pages {
+  // Narrow views: shrink the A4 sheets to fit (set from the component). `zoom`, unlike a
+  // transform, also shrinks the space they take, so nothing overflows to the left.
+  zoom: var(--page-scale, 1);
+  display: grid;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-6) 0 var(--space-8);
+}
+
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 297mm;
+  height: 210mm;
+  overflow: hidden;
+  padding: 16mm 18mm 14mm;
+  background: var(--color-surface);
+  box-shadow: var(--elevation-2);
+  color: var(--color-text);
+  font-size: 10.5pt;
+}
+
+.page-head,
+.page-foot {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-muted);
+  font-size: 8pt;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.page-head {
+  margin-bottom: 6mm;
+  padding-bottom: 2mm;
+  border-bottom: 2px solid var(--color-accent);
+}
+
+.page-foot {
+  margin-top: auto;
+  padding-top: 3mm;
+  text-transform: none;
+}
+
+h2 {
+  margin: 0 0 3mm;
+  font-size: 20pt;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.cover {
+  justify-content: center;
+  padding-left: 28mm;
+  background: linear-gradient(135deg, var(--color-surface) 55%, var(--color-accent-soft));
+  color: var(--color-accent);
+
+  .logo {
+    width: 80mm;
+    height: auto;
+    margin-bottom: 8mm;
+  }
+
+  .kicker {
+    margin: 0;
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    max-width: 200mm;
+    margin: 3mm 0 4mm;
+    color: var(--color-text);
+    font-size: 34pt;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .sub {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 12pt;
+  }
+
+  footer {
+    position: absolute;
+    bottom: 14mm;
+    color: var(--color-muted);
+    font-size: 8pt;
+  }
+}
+
+.summary {
+  columns: 2;
+  column-gap: 10mm;
+
+  .block {
+    break-inside: avoid;
+    margin-bottom: 5mm;
+  }
+
+  h3 {
+    margin: 0 0 2mm;
+    color: var(--color-accent);
+    font-size: 9pt;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  article {
+    break-inside: avoid;
+    margin-bottom: 3mm;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 11pt;
+  }
+
+  p {
+    margin: 1mm 0 0;
+  }
+
+  .rec {
+    color: var(--color-accent-hover);
+    font-weight: 600;
+  }
+}
+
+.finding {
+  .takeaway {
+    max-width: 220mm;
+    margin: 0 0 5mm;
+    font-size: 12.5pt;
+  }
+
+  .body {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr 74mm;
+    gap: 8mm;
+    min-height: 0;
+  }
+
+  .chart {
+    position: relative;
+    min-height: 0;
+
+    app-chart {
+      height: 100%;
+      min-height: 0;
+    }
+  }
+
+  .table-wrap {
+    min-height: 0;
+    overflow: auto;
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: 1.5mm 2mm;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--color-muted);
+      font-weight: 600;
+    }
+
+    td.num {
+      text-align: right;
+    }
+  }
+
+  .svg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  aside {
+    display: grid;
+    align-content: start;
+    gap: 5mm;
+  }
+
+  .rec-box {
+    padding: 4mm;
+    border-radius: var(--radius-md);
+    background: var(--color-accent-soft);
+
+    strong {
+      display: block;
+      margin-bottom: 1mm;
+      color: var(--color-accent-hover);
+      font-size: 8pt;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5mm 3mm;
+    margin: 0;
+    font-size: 9pt;
+  }
+
+  dt {
+    color: var(--color-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.appendix {
+  .method {
+    break-inside: avoid;
+    margin-bottom: 4mm;
+  }
+
+  h4 {
+    margin: 0 0 1mm;
+    font-size: 10pt;
+  }
+
+  p {
+    margin: 0 0 1mm;
+  }
+
+  pre {
+    max-height: 22mm;
+    overflow: hidden;
+    margin: 0;
+    padding: 2mm 3mm;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-sunken);
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    white-space: pre-wrap;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  :host {
+    overflow: visible;
+    background: none;
+  }
+
+  .toolbar,
+  .svg {
+    display: none !important;
+  }
+
+  .pages {
+    zoom: 1;
+    display: block;
+    padding: 0;
+  }
+
+  .page {
+    box-shadow: none;
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

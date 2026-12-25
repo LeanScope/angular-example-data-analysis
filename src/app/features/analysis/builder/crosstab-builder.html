@@ -1,0 +1,98 @@
+<header class="head">
+  <div class="modes" role="tablist" aria-label="Auswertung">
+    <button role="tab" type="button" [attr.aria-selected]="mode() === 'crosstab'" (click)="mode.set('crosstab')"><ds-icon name="table" /> Kreuztabelle</button>
+    <button role="tab" type="button" [attr.aria-selected]="mode() === 'segments'" (click)="mode.set('segments')">
+      <ds-icon name="segment" /> Segmente vergleichen
+      @if (lens.count()) { <span class="badge">{{ lens.count() }}</span> }
+    </button>
+  </div>
+  <button ds-button variant="ghost" size="icon" type="button" aria-label="Schließen" (click)="closed.emit()"><ds-icon name="close" /></button>
+</header>
+
+@if (crosstab.hasUnsupportedQuestions()) {
+  <p class="none">Einige Variablen mit komplexer Struktur oder unvollständigen Antwortlisten sind hier nicht verfügbar. Sie können dazu eine Frage stellen.</p>
+}
+
+@if (mode() === 'crosstab') {
+  <div class="grid">
+    <app-dimension-select label="Zeilen" [dimensions]="dims()" [(value)]="rowsId" />
+    <app-dimension-select label="Spalten (optional)" placeholder="– keine –" [dimensions]="dims()" exclude="multi" [(value)]="colsId" />
+    <fieldset class="seg">
+      <legend>Prozent je</legend>
+      <button type="button" [attr.aria-pressed]="percentBase() === 'row'" [disabled]="rowsIsMulti()" (click)="percentBase.set('row')">Zeile</button>
+      <button type="button" [attr.aria-pressed]="percentBase() === 'column'" [disabled]="rowsIsMulti()" (click)="percentBase.set('column')">Spalte</button>
+    </fieldset>
+    <label class="weight">
+      <span>Gewichtung</span>
+      <select [value]="selectedWeight() ?? ''" (change)="weight.set($any($event.target).value || null)">
+        @for (w of crosstab.weights(); track w) { <option [value]="w" [selected]="w === selectedWeight()">{{ w }}</option> }
+        <option value="">ungewichtet</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="filters">
+    <span class="caption"><ds-icon name="filter" /> Filter</span>
+    @for (f of filters(); track f.dimensionId) {
+      <ds-chip [removable]="true" [removeLabel]="filterLabel(f)" (removed)="removeFilter(f)">{{ filterLabel(f) }}</ds-chip>
+    } @empty {
+      <span class="none">alle Befragten</span>
+    }
+    @for (s of lens.segments(); track s.id) {
+      <button type="button" class="seg-chip" (click)="applySegment(s.filters)" [title]="'Segment anwenden: ' + s.name">{{ s.name }}</button>
+    }
+    @if (filters().length) {
+      <button ds-button variant="ghost" size="sm" type="button" (click)="saveSegment()"><ds-icon name="segment" /> Als Segment speichern</button>
+    }
+  </div>
+
+  <div class="add-filter">
+    <app-dimension-select label="Filter hinzufügen" placeholder="Variable für Filter …" [dimensions]="dims()" [(value)]="filterDimId" />
+    @if (filterDim()) {
+      <div class="codes" animate.enter="reveal">
+        @for (c of filterCats(); track c.code) {
+          <label><input type="checkbox" [checked]="filterCodes().has(c.code)" (change)="toggleCode(c.code)" /> {{ c.label }}</label>
+        }
+      </div>
+      <button ds-button variant="secondary" size="sm" type="button" [disabled]="!filterCodes().size" (click)="addFilter()">Übernehmen</button>
+    }
+  </div>
+
+  <footer class="foot">
+    @if (error()) { <span class="error" role="alert">{{ error() }}</span> }
+    <button ds-button type="button" [disabled]="!canRun()" (click)="run()">
+      <ds-icon name="chart" /> {{ busy() ? 'Rechnet …' : 'Berechnen' }}
+    </button>
+  </footer>
+} @else {
+  <div class="grid two">
+    <app-dimension-select label="Variable" [dimensions]="dims()" [(value)]="compareId" />
+    <label class="weight">
+      <span>Gewichtung</span>
+      <select [value]="selectedWeight() ?? ''" (change)="weight.set($any($event.target).value || null)">
+        @for (w of crosstab.weights(); track w) { <option [value]="w" [selected]="w === selectedWeight()">{{ w }}</option> }
+        <option value="">ungewichtet</option>
+      </select>
+    </label>
+  </div>
+  <fieldset class="segments">
+    <legend>Segmente (mindestens zwei)</legend>
+    <label><input type="checkbox" [checked]="picked().has(all)" (change)="togglePicked(all)" /> {{ all }}</label>
+    @for (s of lens.segments(); track s.id) {
+      <label class="segment">
+        <input type="checkbox" [checked]="picked().has(s.name)" (change)="togglePicked(s.name)" />
+        <span>{{ s.name }}</span>
+        <button type="button" class="remove" [attr.aria-label]="'Segment löschen: ' + s.name" (click)="lens.store.trigger.remove({ id: s.id })"><ds-icon name="close" /></button>
+      </label>
+    } @empty {
+      <p class="none">Noch keine Segmente. Legen Sie in der Kreuztabelle Filter fest und speichern Sie sie als Segment, oder lassen Sie sich welche vorschlagen.</p>
+    }
+  </fieldset>
+  <footer class="foot">
+    @if (error()) { <span class="error" role="alert">{{ error() }}</span> }
+    <button ds-button variant="ghost" size="sm" type="button" [disabled]="!canAskAi()" (click)="suggest()"><ds-icon name="spark" /> KI-Vorschlag für Segmente</button>
+    <button ds-button type="button" [disabled]="!canCompare()" (click)="compare()">
+      <ds-icon name="layers" /> {{ busy() ? 'Rechnet …' : 'Vergleichen' }}
+    </button>
+  </footer>
+}

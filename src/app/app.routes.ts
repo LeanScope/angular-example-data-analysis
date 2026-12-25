@@ -1,0 +1,58 @@
+import { inject } from '@angular/core';
+import { Router, type Routes } from '@angular/router';
+import { authGuard } from '@leanscope/app-kit-angular';
+import { entryGuard } from './features/launch/entry.guard';
+
+export const routes: Routes = [
+  {
+    // Sign-in with the user's LeanScope account. `authGuard` sends everyone here first, unless a
+    // host application handed over a session (`?sessionToken=…`).
+    path: 'login',
+    loadComponent: () => import('./features/login/login-page').then((m) => m.LoginPage),
+    title: 'Anmelden',
+  },
+  {
+    // The analysis. It shows the session a host handed over (`?sessionToken=…`), the session of
+    // the app resource the address names (`?repo=…&app=…`), or, in local development, a session
+    // of the choreo in `.env`. A deployed app opened directly goes on to `/apps` (see entryGuard).
+    path: '',
+    pathMatch: 'full',
+    canActivate: [entryGuard],
+    loadComponent: () => import('./features/analysis/analyse-page').then((m) => m.AnalysePage),
+    title: 'Analyse',
+  },
+  {
+    // The app resources (Custom Agentic Session Apps) of this app the user reaches.
+    path: 'apps',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/launch/launch-page').then((m) => m.LaunchPage),
+    title: 'Apps',
+  },
+  // Old links still work: the analysis was at /analyse, the report a page of its own.
+  { path: 'analyse', redirectTo: ({ queryParams }) => inject(Router).createUrlTree(['/'], { queryParams }) },
+  { path: 'report', redirectTo: () => inject(Router).parseUrl('/?view=report') },
+  {
+    // What is missing in the setup, and a field for the token of a session started elsewhere.
+    path: 'setup',
+    loadComponent: () => import('./pages/setup/setup-page').then((m) => m.SetupPage),
+    title: 'Setup',
+  },
+  // Dev aid for OEM branding: components and charts in two brands side by side.
+  {
+    path: 'brand-check',
+    loadComponent: () => import('./features/brand-check/brand-check').then((m) => m.BrandCheck),
+    title: 'Brand-Check',
+  },
+  {
+    path: 'brand-check/sample',
+    loadComponent: () => import('./features/brand-check/brand-check').then((m) => m.BrandSample),
+    title: 'Brand-Check · Muster',
+  },
+  {
+    path: 'session',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/session/session-page').then((m) => m.SessionPage),
+    title: 'Session (Debug)',
+  },
+  { path: '**', redirectTo: '' },
+];

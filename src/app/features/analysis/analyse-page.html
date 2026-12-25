@@ -1,0 +1,164 @@
+<header class="top">
+  @if (facade.view() === 'ask') {
+    <button ds-button variant="ghost" size="icon" type="button" class="catalog-toggle"
+      aria-controls="variable-catalog" [attr.aria-expanded]="catalogOpen()"
+      [attr.aria-label]="catalogOpen() ? 'Datensatz ausblenden' : 'Datensatz einblenden'"
+      [title]="catalogOpen() ? 'Datensatz ausblenden' : 'Datensatz einblenden'"
+      (click)="catalogOpen.set(!catalogOpen())">
+      <ds-icon [name]="catalogOpen() ? 'panel-left-close' : 'panel-left-open'" />
+    </button>
+  }
+
+  <nav class="tabs" aria-label="Ansicht">
+    <button type="button" [attr.aria-current]="facade.view() === 'ask' ? 'page' : null" (click)="facade.showAsk()">
+      <ds-icon name="spark" /> Fragen
+    </button>
+    <button type="button" [attr.aria-current]="facade.view() === 'board' ? 'page' : null" (click)="facade.showBoard()">
+      <ds-icon name="board" /> Dashboard
+      @if (facade.tiles().length) { <span class="badge">{{ facade.tiles().length }}</span> }
+    </button>
+    <button type="button" [attr.aria-current]="facade.view() === 'report' ? 'page' : null" (click)="facade.showReport()">
+      <ds-icon name="report" /> Report
+    </button>
+  </nav>
+
+  <div class="top-end">
+    <span class="status" lsSessionLed appName="Dashboard" [appVersion]="appVersion"
+      [attr.data-state]="facade.problem()?.tone === 'error' ? 'error' : facade.sessionState()" role="status">
+      <span class="status-label">
+        @switch (facade.sessionState()) {
+          @case ('connecting') { Verbinde … }
+          @case ('thinking') { Analysiert … }
+          @case ('ready') { Bereit }
+          @case ('error') { Unterbrochen }
+          @case ('ended') { {{ facade.problem()?.tone === 'error' ? 'Fehler' : 'Beendet' }} }
+        }
+      </span>
+    </span>
+    <img class="leanscope" src="leanscope-logo.svg" alt="LeanScope" title="Built on LeanScope" />
+  </div>
+</header>
+
+@if (facade.problem(); as problem) {
+  <app-session-problem-banner [problem]="problem" [diagnosticsUrl]="facade.diagnosticsUrl()"
+    (reconnect)="facade.retry()" />
+} @else if (facade.context().notice; as notice) {
+  <div class="banner warn" role="status">
+    <span>Hinweis vom Server: {{ notice }}</span>
+    <button ds-button variant="ghost" size="sm" type="button" aria-label="Hinweis schließen" (click)="facade.dismissNotice()">
+      <ds-icon name="close" />
+    </button>
+  </div>
+}
+
+@if (facade.view() === 'ask') {
+  <div class="ask-view" [class.catalog-closed]="!catalogOpen()">
+    <aside class="catalog" id="variable-catalog" aria-label="Datensatz"
+      [attr.aria-hidden]="!catalogOpen()" [attr.inert]="catalogOpen() ? null : ''">
+      <div class="catalog-inner">
+        <app-catalog-panel [refineTitle]="refineTitle()" [enabled]="facade.canAsk()" (ask)="ask($event)" (narrow)="narrow($event)" />
+      </div>
+    </aside>
+
+    <section #stream class="stream" aria-label="Antworten">
+      @if (welcome()) {
+        <div class="welcome">
+          <h1>Was möchten Sie heute herausfinden?</h1>
+          <p>Fragen Sie in eigenen Worten. Jede Antwort basiert auf einer gewichteten Abfrage der Befragungsdaten und nennt ihre Quelle.</p>
+          <app-example-cards [examples]="examples.examples()" [enabled]="facade.canAsk()" (pick)="useExample($event)" />
+        </div>
+      }
+
+      @for (answer of facade.answers(); track answer.id) {
+        <app-answer-card
+          #turn
+          [answer]="answer"
+          [pinned]="facade.pinnedIds().has(answer.id)"
+          [focused]="answer.id === refineId()"
+          [canRefine]="!!answer.finding && facade.canAsk()"
+          (pin)="pin(answer)"
+          (refine)="startRefine(answer)"
+          animate.enter="card-enter"
+        />
+      }
+
+      @if (facade.context().pending; as pending) {
+        <div #turn class="thinking" animate.enter="card-enter" aria-live="polite">
+          <p class="q"><ds-icon name="spark" /> {{ pending }}</p>
+          <p class="activity">
+            <app-loading-line /> {{ facade.context().activity ?? 'Fragebogen lesen, Daten abfragen, Ergebnis gewichten' }} …
+            <span class="elapsed">{{ elapsed() }} s</span>
+          </p>
+          <ds-skeleton />
+        </div>
+      }
+
+      @if (drawer() === 'builder') {
+        <app-crosstab-builder
+          class="builder"
+          animate.enter="card-enter"
+          [canAskAi]="facade.canAsk()"
+          (result)="builderResult($event)"
+          (askAi)="suggestSegments($event)"
+          (closed)="drawer.set('none')"
+        />
+      }
+
+      @if (drawer() !== 'builder') {
+        <div class="ask">
+          @if (drawer() === 'examples') {
+            <app-examples-drawer
+              class="examples"
+              animate.enter="card-enter"
+              [examples]="examples.examples()"
+              [enabled]="facade.canAsk()"
+              (pick)="useExample($event)"
+              (closed)="drawer.set('none')"
+            />
+          }
+          <div class="ask-tools">
+            <div class="tools-start">
+              @if (!welcome()) {
+                <button ds-button variant="secondary" size="sm" type="button" [attr.aria-expanded]="drawer() === 'examples'"
+                  (click)="drawer.set(drawer() === 'examples' ? 'none' : 'examples')">
+                  <ds-icon name="spark" /> Beispielfragen
+                </button>
+              }
+            </div>
+            <div class="tools-center">
+              @if (facade.canRestore()) {
+                <button ds-button variant="ghost" size="sm" type="button"
+                  title="Die eben entfernten Antworten wieder anzeigen" (click)="facade.restoreStream()">
+                  <ds-icon name="refresh" /> Verlauf wiederherstellen
+                </button>
+              } @else if (facade.answers().length && !facade.context().pending) {
+                <button ds-button variant="ghost" size="sm" type="button"
+                  title="Alle Antworten aus dem Verlauf entfernen; angeheftete bleiben im Dashboard" (click)="clearStream()">
+                  <ds-icon name="trash" /> Verlauf leeren
+                </button>
+              }
+            </div>
+            <div class="tools-end">
+              <button ds-button variant="secondary" size="sm" type="button" (click)="openBuilder()">
+                <ds-icon name="table" /> Kreuztabelle & Segmente
+              </button>
+            </div>
+          </div>
+          <app-ask-bar
+            [(text)]="draft"
+            [enabled]="facade.canAsk()"
+            [max]="facade.maxQuestion"
+            [context]="refineTitle()"
+            [placeholder]="refineTitle() ? 'Wie soll die Auswertung verfeinert werden?' : 'Was möchten Sie über die Befragten wissen?'"
+            (clearContext)="refineId.set(null)"
+            (ask)="ask($event)"
+          />
+        </div>
+      }
+    </section>
+  </div>
+} @else if (facade.view() === 'board') {
+  <app-board-view (backToAsk)="facade.showAsk()" (toReport)="facade.showReport()" />
+} @else {
+  <app-report-view (backToAsk)="facade.showAsk()" />
+}

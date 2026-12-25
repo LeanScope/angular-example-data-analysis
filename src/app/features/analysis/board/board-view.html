@@ -1,0 +1,52 @@
+<header class="bar">
+  <input class="title" [value]="board().title" aria-label="Titel des Dashboards" (change)="rename($any($event.target).value)" />
+  <div class="tools">
+    @if (notice()) { <span class="notice" role="status" animate.enter="fade">{{ notice() }}</span> }
+    @if (versions().length) {
+      <label class="versions">
+        <span class="sr-only">Version laden</span>
+        <select (change)="restore($any($event.target).value); $any($event.target).value = ''">
+          <option value="">Versionen …</option>
+          @for (v of versions(); track v.id) {
+            <option [value]="v.id">v{{ v.version }} · {{ v.name }}</option>
+          }
+        </select>
+      </label>
+    }
+    <button ds-button variant="secondary" size="sm" type="button" (click)="saveVersion()" [disabled]="!tiles().length">Version speichern</button>
+    <button ds-button variant="ghost" size="sm" type="button" (click)="download()" [disabled]="!tiles().length"><ds-icon name="download" /> JSON</button>
+    <label class="upload">
+      <input #file type="file" accept="application/json,.json" (change)="upload(file)" />
+      Öffnen …
+    </label>
+    <button ds-button size="sm" type="button" (click)="toReport.emit()" [disabled]="!tiles().length"><ds-icon name="report" /> Report</button>
+  </div>
+</header>
+
+@if (tiles().length === 0) {
+  <div class="empty">
+    <ds-icon name="board" />
+    <h2>Noch nichts angepinnt</h2>
+    <p>Pinnen Sie Antworten an, um sie hier zu ordnen, Kernaussagen zu formulieren und daraus den Report zu machen.</p>
+    <button ds-button type="button" (click)="backToAsk.emit()"><ds-icon name="spark" /> Zu den Fragen</button>
+  </div>
+} @else {
+  <div class="grid" [style.--rows]="rows() + (gesture() ? 4 : 1)" [class.active]="!!gesture()">
+    @if (preview(); as p) {
+      <div class="ghost" [style.grid-column]="p.x + 1 + ' / span ' + p.w" [style.grid-row]="p.y + 1 + ' / span ' + p.h"></div>
+    }
+    @for (tile of tiles(); track tile.id) {
+      <app-board-tile
+        [tile]="tile"
+        [class.dragging]="gesture()?.id === tile.id"
+        [style.grid-column]="rectOf(tile).x + 1 + ' / span ' + rectOf(tile).w"
+        [style.grid-row]="rectOf(tile).y + 1 + ' / span ' + rectOf(tile).h"
+        (edit)="edit(tile, $event)"
+        (unpin)="unpin(tile)"
+        (dragStart)="start(tile, 'move', $event)"
+        (resizeStart)="start(tile, 'resize', $event)"
+        (key)="keyMove(tile, $event)"
+      />
+    }
+  </div>
+}

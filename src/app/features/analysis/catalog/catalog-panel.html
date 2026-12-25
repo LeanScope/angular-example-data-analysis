@@ -1,0 +1,108 @@
+<header class="head">
+  <h2><ds-icon name="database" /> Datensatz</h2>
+  <div class="head-end">
+    @if (count()) { <span class="count">{{ count() }} Fragen</span> }
+    @if (catalog.status() === 'ready') {
+      <button ds-button variant="ghost" size="icon" type="button" aria-label="Fragebogen anzeigen" title="Fragebogen anzeigen" (click)="questionnaire.open()">
+        <ds-icon name="book" />
+      </button>
+    }
+  </div>
+</header>
+<app-questionnaire-dialog #questionnaire [text]="catalog.questionnaire()" />
+
+<label class="search">
+  <ds-icon name="search" />
+  <span class="sr-only">Variablen durchsuchen</span>
+  <input type="search" placeholder="Variable suchen, z. B. Wechsel" [value]="query()" (input)="query.set($any($event.target).value)" />
+</label>
+
+@if (refineTitle()) {
+  <p class="hint">Wählen Sie eine Variable, um <strong>„{{ refineTitle() }}“</strong> zu filtern oder aufzuschlüsseln.</p>
+}
+
+@switch (catalog.status()) {
+  @case ('loading') { <ds-skeleton [widths]="[80, 65, 90, 70, 55, 85]" /> }
+  @case ('error') {
+    <p class="error">Der Datensatz konnte nicht geladen werden: {{ catalog.error() }}</p>
+    <button ds-button variant="secondary" size="sm" type="button" (click)="retry()"><ds-icon name="refresh" /> Erneut laden</button>
+  }
+  @default {
+    <div class="groups">
+      @for (group of groups(); track group.section) {
+        <section>
+          <h3>{{ group.section }}</h3>
+          <ul>
+            @for (q of group.questions; track q.code) {
+              <li [class.open]="openCode() === q.code">
+                @let look = style.byCode(q.code);
+                <button class="row" type="button" (click)="toggle(q.code)" [attr.aria-expanded]="openCode() === q.code">
+                  <ds-icon class="var-icon" [name]="look?.icon ?? 'help'" />
+                  <span class="label">{{ displayLabel(q.label) }}</span>
+                  <ds-code-pill [code]="q.code" [tone]="look?.tone ?? 0" />
+                </button>
+                @if (openCode() === q.code) {
+                  <div class="detail" animate.enter="reveal">
+                    @if (q.text) { <p class="text">{{ q.text }}</p> }
+                    <p class="meta">{{ kind[q.kind] }} · {{ q.columns.length }} {{ q.columns.length === 1 ? 'Spalte' : 'Spalten' }}</p>
+                    @if (q.kind === 'grid' || q.kind === 'multi') {
+                      <ul class="items">
+                        @for (c of q.columns.slice(0, 12); track c.name) { <li>{{ c.label }}</li> }
+                      </ul>
+                    }
+                    @if (q.options.length && q.kind !== 'multi') {
+                      <fieldset class="options">
+                        <legend>{{ refineTitle() ? 'Antworten zum Filtern' : 'Antworten' }}</legend>
+                        @if (q.kind === 'single') {
+                          <p class="drag-hint">Antworten in das Fragefeld ziehen, um die Frage einzugrenzen.</p>
+                        }
+                        @for (o of q.options; track o.code) {
+                          @if (q.kind === 'single') {
+                            <div class="option" draggable="true" [class.dragging]="drag.dragged()?.o === o"
+                              title="In das Fragefeld ziehen" (dragstart)="drag.start($event, { q, o })" (dragend)="drag.end()">
+                              <ds-icon class="grip" name="grip" />
+                              <label>
+                                @if (refineTitle()) {
+                                  <input type="checkbox" [checked]="picked().has(o.code)" (change)="togglePick(o.code)" />
+                                }
+                                {{ o.label }}
+                              </label>
+                              <button ds-button variant="ghost" size="icon" type="button" class="add" [disabled]="!enabled()"
+                                [attr.aria-label]="'„' + o.label + '“ in die Frage übernehmen'" title="In die Frage übernehmen" (click)="narrow.emit({ q, o })">
+                                <ds-icon name="plus" />
+                              </button>
+                            </div>
+                          } @else {
+                            <label>{{ o.label }}</label>
+                          }
+                        }
+                      </fieldset>
+                    }
+                    <div class="actions">
+                      @if (refineTitle()) {
+                        <button ds-button size="sm" type="button" [disabled]="!enabled()" (click)="breakDown(q)"><ds-icon name="layers" /> Aufschlüsseln</button>
+                        @if (q.kind === 'single' && q.options.length) {
+                          <button ds-button variant="secondary" size="sm" type="button" [disabled]="!enabled() || picked().size === 0" (click)="filter(q)">
+                            <ds-icon name="filter" /> Filtern
+                          </button>
+                        }
+                      } @else {
+                        <button ds-button variant="secondary" size="sm" type="button" [disabled]="!enabled()" (click)="askAbout(q)"><ds-icon name="spark" /> Auswerten</button>
+                      }
+                    </div>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        @if (query().trim()) {
+          <p class="empty">Keine Variable passt zu „{{ query() }}“.</p>
+        } @else {
+          <p class="empty">Im Fragebogen wurden keine passenden Variablen für den Datensatz gefunden.</p>
+        }
+      }
+    </div>
+  }
+}

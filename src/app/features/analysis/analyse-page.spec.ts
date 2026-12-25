@@ -1,0 +1,174 @@
+import { signal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { DsIcon } from '@leanscope/app-kit-angular/design-system';
+import { LeanScopeSessionService } from '@leanscope/app-kit-angular';
+import { CatalogService } from '../shared/data/catalog.service';
+import { ProjectScopeService } from '../shared/data/project-scope.service';
+import { buildCatalog } from '../shared/data/questionnaire';
+import { AnalysePage } from './analyse-page';
+import { ExamplesService } from './composer/examples.service';
+import { SessionOpener } from '../shared/session-opener';
+
+describe('AnalysePage catalog toggle', () => {
+  let fixture: ComponentFixture<AnalysePage>;
+  let root: HTMLElement;
+  let catalog: Pick<CatalogService, 'catalog' | 'status' | 'questionnaire' | 'load'>;
+  const toggleIcon = () => fixture.debugElement.query(By.css('.catalog-toggle ds-icon')).injector.get(DsIcon).name();
+
+  beforeEach(async () => {
+    catalog = {
+      catalog: signal(buildCatalog(
+        '| 1. | BASIS |\n| A2 | Alter |\n| | Wie alt sind Sie? |\n| A3 | KAUFFREQUENZ SÜSSWAREN - ONLINE/OFFLINE |\n| A4 | E-Mobilität |\n| S44 | Segmente |\n| | Kundensegmente |',
+        ['A2', 'A3', 'A4', 'Segmente', 'lfdn'],
+      )),
+      status: signal<'ready'>('ready'),
+      questionnaire: signal(''),
+      load: vi.fn(async () => undefined),
+    };
+    TestBed.configureTestingModule({
+      imports: [AnalysePage],
+      providers: [
+        provideRouter([]),
+        { provide: CatalogService, useValue: catalog },
+        { provide: ProjectScopeService, useValue: { scope: signal(null), ready: async () => null } },
+        { provide: SessionOpener, useValue: { open: vi.fn(async () => undefined) } },
+        { provide: ExamplesService, useValue: { examples: signal([]), load: vi.fn(async () => undefined) } },
+        {
+          provide: LeanScopeSessionService,
+          useValue: {
+            start: vi.fn(async () => undefined),
+            stop: vi.fn(),
+            submit: vi.fn(async () => true),
+            onFrame: () => () => undefined,
+            state: signal('idle'),
+            steps: signal([]),
+            isActive: () => true,
+            pendingQuestion: signal(null),
+            error: signal(null),
+            endReason: signal(null),
+            endError: signal(null),
+            notice: signal(null),
+            dismissNotice: vi.fn(),
+            session: signal(null),
+            diagnosticsUrl: signal(null),
+          },
+        },
+      ],
+    });
+    fixture = TestBed.createComponent(AnalysePage);
+    root = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+  });
+
+  it('omits the app logo and title from the header', () => {
+    const header = root.querySelector<HTMLElement>('.top')!;
+    expect(header.querySelector('img:not(.leanscope)')).toBeNull();
+    expect(header.textContent).not.toContain('Datenanalyse');
+  });
+
+  it('shows the LeanScope logo next to the status LED', () => {
+    const end = root.querySelector<HTMLElement>('.top .top-end')!;
+    expect(end.querySelector('.status')).not.toBeNull();
+    expect(end.querySelector('img.leanscope')?.getAttribute('src')).toBe('leanscope-logo.svg');
+  });
+
+  it('starts expanded with an accessible control for the catalog', () => {
+    const toggle = root.querySelector<HTMLButtonElement>('.catalog-toggle')!;
+    const panel = root.querySelector<HTMLElement>('#variable-catalog')!;
+
+    expect(toggle.getAttribute('aria-controls')).toBe(panel.id);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-label')).toBe('Datensatz ausblenden');
+    expect(toggleIcon()).toBe('panel-left-close');
+    expect(panel.getAttribute('aria-hidden')).toBe('false');
+    expect(panel.hasAttribute('inert')).toBe(false);
+    expect(root.querySelector('.ask-view.catalog-closed')).toBeNull();
+  });
+
+  it('collapses the catalog, flips the chevron, makes its controls inert and keeps focus on the toggle', async () => {
+    const toggle = root.querySelector<HTMLButtonElement>('.catalog-toggle')!;
+    const closeIconPath = toggle.querySelector('path')!.getAttribute('d');
+    toggle.focus();
+    toggle.click();
+    await fixture.whenStable();
+
+    expect(root.querySelector('.ask-view.catalog-closed')).not.toBeNull();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-label')).toBe('Datensatz einblenden');
+    expect(toggleIcon()).toBe('panel-left-open');
+    expect(toggle.querySelector('path')!.getAttribute('d')).not.toBe(closeIconPath);
+    const panel = root.querySelector<HTMLElement>('#variable-catalog')!;
+    expect(panel.getAttribute('aria-hidden')).toBe('true');
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('reopens the same catalog without losing its search or expanded question', async () => {
+    const panel = root.querySelector<HTMLElement>('#variable-catalog')!;
+    const search = panel.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'Alter';
+    search.dispatchEvent(new Event('input'));
+    panel.querySelector<HTMLButtonElement>('.row')!.click();
+    await fixture.whenStable();
+    expect(panel.querySelector('.detail')).not.toBeNull();
+
+    const toggle = root.querySelector<HTMLButtonElement>('.catalog-toggle')!;
+    toggle.click();
+    await fixture.whenStable();
+    toggle.click();
+    await fixture.whenStable();
+
+    expect(root.querySelector('#variable-catalog')).toBe(panel);
+    expect(search.value).toBe('Alter');
+    expect(panel.querySelector('.detail')).not.toBeNull();
+    expect(panel.hasAttribute('inert')).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('.ask-view.catalog-closed')).toBeNull();
+    expect(catalog.load).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides unmatched variables, including in search', async () => {
+    const panel = root.querySelector<HTMLElement>('#variable-catalog')!;
+    expect(panel.textContent).not.toContain('Weitere Variablen');
+    expect(panel.textContent).not.toContain('lfdn');
+
+    const search = panel.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'lfdn';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(panel.querySelectorAll('.row')).toHaveLength(0);
+    expect(panel.querySelector('.groups .empty')?.textContent).toContain('Keine Variable passt');
+  });
+
+  it('keeps label-matched variables searchable in their question block', async () => {
+    const panel = root.querySelector<HTMLElement>('#variable-catalog')!;
+    const search = panel.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'Kundensegmente';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(panel.querySelector('h3')?.textContent).toBe('Block S');
+    expect(panel.querySelectorAll('.row')).toHaveLength(1);
+    expect(panel.querySelector('.row')?.textContent).toContain('Segmente');
+    expect(panel.querySelector('ds-code-pill')?.textContent).toBe('S44');
+  });
+
+  it('title-cases uppercase sidebar labels without changing mixed-case labels or catalog data', async () => {
+    const panel = root.querySelector<HTMLElement>('#variable-catalog')!;
+    const labels = Array.from(panel.querySelectorAll('.row .label'), (label) => label.textContent?.trim());
+    expect(labels).toContain('Kauffrequenz Süsswaren - Online/Offline');
+    expect(labels).toContain('E-Mobilität');
+    expect(catalog.catalog()?.questions.find((question) => question.code === 'A3')?.label)
+      .toBe('KAUFFREQUENZ SÜSSWAREN - ONLINE/OFFLINE');
+
+    const search = panel.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'süsswaren';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(panel.querySelectorAll('.row')).toHaveLength(1);
+    expect(panel.querySelector('ds-code-pill')?.textContent).toBe('A3');
+  });
+});
