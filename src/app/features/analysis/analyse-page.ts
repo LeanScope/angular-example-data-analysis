@@ -16,15 +16,13 @@ import {
   viewChildren,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DsButton, DsIcon, DsSkeleton } from '@leanscope/app-kit-angular/design-system';
+import { LsChatExamples, LsChatExamplesDrawer } from '@leanscope/app-kit-angular/chat';
+import { DsButton, DsIcon, DsLoadingLine, DsSkeleton } from '@leanscope/app-kit-angular/design-system';
 import { SessionLed } from '@leanscope/app-kit-angular/ui';
 import { APP_VERSION } from '../shared/app-version';
-import { LoadingLine } from '../shared/loading-line/loading-line';
 import { ReportView } from '../report/report-view';
 import { AnswerCard } from './answer/answer-card';
 import { AskBar } from './composer/ask-bar';
-import { ExampleCards } from './composer/example-cards';
-import { ExamplesDrawer } from './composer/examples-drawer';
 import { ExamplesService } from './composer/examples.service';
 import { type DraggedValue, ValueDragService } from './composer/value-drag.service';
 import { BoardView } from './board/board-view';
@@ -37,7 +35,7 @@ import { AnalysisFacade } from './state/analysis.facade';
 @Component({
   selector: 'app-analyse-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AnswerCard, AskBar, BoardView, CatalogPanel, CrosstabBuilder, DsButton, DsIcon, DsSkeleton, ExampleCards, ExamplesDrawer, LoadingLine, ReportView, SessionLed, SessionProblemBanner],
+  imports: [AnswerCard, AskBar, BoardView, CatalogPanel, CrosstabBuilder, DsButton, DsIcon, DsSkeleton, LsChatExamples, LsChatExamplesDrawer, DsLoadingLine, ReportView, SessionLed, SessionProblemBanner],
   templateUrl: './analyse-page.html',
   styleUrl: './analyse-page.scss',
 })

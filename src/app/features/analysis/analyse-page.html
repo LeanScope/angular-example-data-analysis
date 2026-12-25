@@ -65,7 +65,7 @@
         <div class="welcome">
           <h1>Was möchten Sie heute herausfinden?</h1>
           <p>Fragen Sie in eigenen Worten. Jede Antwort basiert auf einer gewichteten Abfrage der Befragungsdaten und nennt ihre Quelle.</p>
-          <app-example-cards [examples]="examples.examples()" [enabled]="facade.canAsk()" (pick)="useExample($event)" />
+          <ls-chat-examples [examples]="examples.examples()" [enabled]="facade.canAsk()" (pick)="useExample($event)" />
         </div>
       }
 
@@ -86,7 +86,7 @@
         <div #turn class="thinking" animate.enter="card-enter" aria-live="polite">
           <p class="q"><ds-icon name="spark" /> {{ pending }}</p>
           <p class="activity">
-            <app-loading-line /> {{ facade.context().activity ?? 'Fragebogen lesen, Daten abfragen, Ergebnis gewichten' }} …
+            <ds-loading-line /> {{ facade.context().activity ?? 'Fragebogen lesen, Daten abfragen, Ergebnis gewichten' }} …
             <span class="elapsed">{{ elapsed() }} s</span>
           </p>
           <ds-skeleton />
@@ -107,7 +107,7 @@
       @if (drawer() !== 'builder') {
         <div class="ask">
           @if (drawer() === 'examples') {
-            <app-examples-drawer
+            <ls-chat-examples-drawer
               class="examples"
               animate.enter="card-enter"
               [examples]="examples.examples()"
