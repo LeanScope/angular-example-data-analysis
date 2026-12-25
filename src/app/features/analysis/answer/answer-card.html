@@ -1,4 +1,5 @@
-<p class="question"><ds-icon name="spark" /> <app-variable-text [text]="answer().question" /></p>
+<ls-chat-answer-card [focused]="focused()" [style.view-transition-name]="'finding-' + answer().id">
+<app-variable-text lsChatQuestion [text]="answer().question" />
 
 @if (finding(); as f) {
   <header class="head">
@@ -78,3 +79,4 @@
     @if (answer().problem) { <p class="problem">{{ answer().problem }}</p> }
   </div>
 }
+</ls-chat-answer-card>

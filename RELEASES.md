@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.11.4 — 2026-12-25
+
+- **The answer card's frame and the thinking card come from the library.** `app-answer-card`
+  puts its finding into `ls-chat-answer-card`, and the card while an answer is worked on is
+  `ls-chat-thinking-card` (`@leanscope/app-kit-angular/chat`, 1.0.0-rc.5), which also counts
+  the seconds. Two things change: the icon before a question is in the accent colour, and screen
+  readers no longer hear the seconds tick.
+- The app installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.5.
+
 ## 0.11.3 — 2026-12-25
 
 - **The question field is the library's.** `app-ask-bar` is now a thin wrapper around
