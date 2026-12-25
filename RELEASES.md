@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.11.3 — 2026-12-25
+
+- **The question field is the library's.** `app-ask-bar` is now a thin wrapper around
+  `ls-chat-composer` (`@leanscope/app-kit-angular/chat`, 1.0.0-rc.4), which gained the context
+  chip ("Bezieht sich auf: …") and the drop target. What stays here is what a dropped answer
+  value does to the question. Nothing is meant to change on the screen.
+- The app installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.4.
+
 ## 0.11.2 — 2026-12-25
 
 - **The example questions and the loading line come from the library.** The example cards, their
