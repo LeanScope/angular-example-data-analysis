@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.12.0 — 2026-12-28
+
+- **Connect to a running session at `/connect`.** A masked field takes the token, or the whole
+  address, of a session that is already running; no login is needed. The token never gets onto the
+  app's address. The login page, `/apps` and `/setup` link to it.
+- `/setup` no longer has a field of its own, which showed the token and put it on the address.
+- `?sessionToken=…` works as before.
+- The app installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.6.
+
 ## 0.11.4 — 2026-12-25
 
 - **The answer card's frame and the thinking card come from the library.** `app-answer-card`
