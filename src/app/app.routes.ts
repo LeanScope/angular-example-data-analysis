@@ -12,6 +12,14 @@ export const routes: Routes = [
     title: 'Anmelden',
   },
   {
+    // Joins a running session with its token or address, pasted into a masked field. No guard: the
+    // token is the authorization.
+    path: 'connect',
+    loadComponent: () =>
+      import('@leanscope/app-kit-angular/ui').then((m) => m.SessionConnectPage),
+    title: 'Mit Session verbinden',
+  },
+  {
     // The analysis. It shows the session a host handed over (`?sessionToken=…`), the session of
     // the app resource the address names (`?repo=…&app=…`), or, in local development, a session
     // of the choreo in `.env`. A deployed app opened directly goes on to `/apps` (see entryGuard).
@@ -32,7 +40,7 @@ export const routes: Routes = [
   { path: 'analyse', redirectTo: ({ queryParams }) => inject(Router).createUrlTree(['/'], { queryParams }) },
   { path: 'report', redirectTo: () => inject(Router).parseUrl('/?view=report') },
   {
-    // What is missing in the setup, and a field for the token of a session started elsewhere.
+    // What is missing in the setup.
     path: 'setup',
     loadComponent: () => import('./pages/setup/setup-page').then((m) => m.SetupPage),
     title: 'Setup',

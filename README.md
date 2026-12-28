@@ -24,7 +24,10 @@ starter [angular-example-quickstart](https://github.com/LeanScope/angular-exampl
 |---|---|---|
 | Embedded by a host application, in an iframe with `?sessionToken=…` | the host (`POST /api/v1/plugins/run-choreo`, with the data server's token in `mcpTokens`) | none |
 | Launched from LeanScope as an app resource (Custom Agentic Session App), or picked at `/apps` | the agent server, for the signed-in user | LeanScope account |
-| Local development | the app, for the choreo in `.env`; or paste a session token at `/setup` | LeanScope account, or none with a token |
+| Local development | the app, for the choreo in `.env`; or paste a session token at `/connect` | LeanScope account, or none with a token |
+
+`/connect` (linked on the login page, `/apps` and `/setup`) joins a running session: paste its token
+or its whole address. The token never gets onto the app's address.
 
 The survey data (catalog, cross-tabs, sample questions) always comes through the session's MCP
 gateway: the session presents the data server's credential, the browser holds none. As an app
