@@ -32,7 +32,7 @@ import { BrandService, DsButton } from '@leanscope/app-kit-angular/design-system
           </ul>
         }
         <p>Eine Host-Anwendung oder LeanScope öffnet diese App mit einer laufenden Session.</p>
-        <p><a routerLink="/connect">Mit laufender Session verbinden</a></p>
+        <p><a routerLink="/" [queryParams]="{ variant: 'token' }">Mit laufender Session verbinden</a></p>
       }
       <p class="links"><a routerLink="/session">Debug-Ansicht der Sitzung</a></p>
     </main>

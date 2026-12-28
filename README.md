@@ -24,14 +24,17 @@ starter [angular-example-quickstart](https://github.com/LeanScope/angular-exampl
 |---|---|---|
 | Embedded by a host application, in an iframe with `?sessionToken=…` | the host (`POST /api/v1/plugins/run-choreo`, with the data server's token in `mcpTokens`) | none |
 | Launched from LeanScope as an app resource (Custom Agentic Session App), or picked at `/apps` | the agent server, for the signed-in user | LeanScope account |
-| Local development | the app, for the choreo in `.env`; or paste a session token at `/connect` | LeanScope account, or none with a token |
+| Local development | the app, for the choreo in `.env`; or paste a session token at `/?variant=token` | LeanScope account, or none with a token |
 
-`/connect` (linked on the login page, `/apps` and `/setup`) joins a running session: paste its token
-or its whole address. The token never gets onto the app's address.
+`/?variant=token` (linked on the login page, `/apps` and `/setup`; also `/connect`) joins a running
+session: paste its token or its whole address. The token never gets onto the app's address.
 
 The survey data (catalog, cross-tabs, sample questions) always comes through the session's MCP
-gateway: the session presents the data server's credential, the browser holds none. As an app
-resource, that credential comes from the choreo's MCP Server resource in the repository.
+gateway: the session presents the data server's credential, the browser holds none. Only who starts
+the session can give it one, in `mcpTokens`. **A launch from LeanScope passes none**, so a data server
+that asks for a login answers "Missing Bearer token" there. For such a data server set
+`variant = token` on the app resource (agent server 0.220.0): its tile then asks for the token of a
+running session, e.g. one a host started.
 
 ## What you need
 
