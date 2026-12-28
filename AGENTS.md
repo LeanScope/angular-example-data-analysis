@@ -36,10 +36,11 @@ session. All three ways must keep working:
    message types.
 2. **LeanScope launches it as an app resource** (see "Launch from LeanScope classic"): the user is
    signed in, or LeanScope hands over the session token.
-3. **Local development:** a session of the choreo in `.env`, or a token pasted at `/connect`.
+3. **Local development:** a session of the choreo in `.env`, or a token pasted at `/?variant=token` (also `/connect`).
 
-As an app resource (way 2) the data MCP server's credential must come from the choreo's MCP Server
-resource in the repository, since there is no host to pass `mcpTokens`.
+As an app resource (way 2) the session has no credential for a data MCP server outside LeanScope: the
+agent server takes one only from `mcpTokens`, and there is no host to pass it. Such an app resource
+gets `variant = token` (agent server 0.220.0), so it opens with the page that joins a running session.
 
 ## Workflow
 
