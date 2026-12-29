@@ -24,7 +24,7 @@ starter [angular-example-quickstart](https://github.com/LeanScope/angular-exampl
 |---|---|---|
 | Embedded by a host application, in an iframe with `?sessionToken=…` | the host (`POST /api/v1/plugins/run-choreo`, with the data server's token in `mcpTokens`) | none |
 | Launched from LeanScope as an app resource (Custom Agentic Session App), or picked at `/apps` | the agent server, for the signed-in user | LeanScope account; a launch from LeanScope brings the login along |
-| Local development | the app, for the choreo in `.env`; or paste a session token at `/?variant=token` | LeanScope account, also with a token |
+| Local development | the agent server, for the app picked at `/apps`; or paste a session token at `/?variant=token` | LeanScope account, also with a token |
 
 `/?variant=token` (linked on `/apps` and `/setup`; also `/connect`) joins a running
 session: paste its token or its whole address. It asks for a login first. The token never gets onto the app's address.
@@ -46,13 +46,16 @@ running session, e.g. one a host started.
 ## Get started
 
 1. `npm install`
-2. Copy `.env.example` to `.env` and fill it in yourself, not through the agent: the choreo's
-   guid and the repository id for local development, the login values, and the token for your
-   coding agent. `.env` is gitignored. None of the app's settings is a secret.
-3. Connect your coding agent: open the folder in Claude Code, accept the Agent Kit plugin, run
-   `npm run connect:claude` and start a new session. Other clients: see below.
+2. Copy `.env.example` to `.env` and fill in the login's URL and anon key yourself, not through the
+   agent. `.env` is gitignored, and neither value is a secret.
+3. Connect your coding agent: open the folder in Claude Code, accept the Agent Kit plugin, enter
+   your token when it asks and start a new session. Other clients: see below.
 4. `npm start` and open http://localhost:4202. The port is this app's own, so it runs next to the
-   quickstart (4200) and the group discussion example (4201). `/setup` lists what is missing.
+   quickstart (4200) and the group discussion example (4201). Sign in and pick an app at `/apps`.
+
+A choreo without an app resource runs locally when `.env` also names it
+(`LEANSCOPE_CHOREO_SCENARIO_GUID`, `LEANSCOPE_REPOSITORY_ID`); `/` then always opens this choreo.
+`/setup` lists what such a session still needs.
 
 Hosting on a (sub)domain of its own and installing it as an app resource:
 [docs/hosting-apps.md](docs/hosting-apps.md), [docs/apps-contract.md](docs/apps-contract.md).
@@ -106,7 +109,7 @@ in this repository: it is the package `@leanscope/app-kit-angular`.
 | `npm start` | Dev server on http://localhost:4202 |
 | `npm test -- --watch=false` | Unit tests (Vitest) |
 | `npm run build` | Production build, laid out in `dist/site` |
-| `npm run connect:claude` | Stores the LeanScope token from `.env` in the Agent Kit plugin in Claude Code |
+| `npm run connect:claude` | Optional: stores your coding agent's token in the Agent Kit plugin in Claude Code, if you keep it in `.env` (`LEANSCOPE_PERSONAL_TEAM_REPOS_ACCESS_TOKEN`) |
 | `npm run update:plugin` | Pulls the newest Agent Kit plugin into every coding agent that has it: Claude Code, GitHub Copilot in VS Code, Cursor (Copilot CLI and Codex: prints the command). `-- --clients vscode` limits it to one |
 
 ## Security
