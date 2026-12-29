@@ -23,11 +23,11 @@ starter [angular-example-quickstart](https://github.com/LeanScope/angular-exampl
 | Way | Who creates the session | Login |
 |---|---|---|
 | Embedded by a host application, in an iframe with `?sessionToken=…` | the host (`POST /api/v1/plugins/run-choreo`, with the data server's token in `mcpTokens`) | none |
-| Launched from LeanScope as an app resource (Custom Agentic Session App), or picked at `/apps` | the agent server, for the signed-in user | LeanScope account |
-| Local development | the app, for the choreo in `.env`; or paste a session token at `/?variant=token` | LeanScope account, or none with a token |
+| Launched from LeanScope as an app resource (Custom Agentic Session App), or picked at `/apps` | the agent server, for the signed-in user | LeanScope account; a launch from LeanScope brings the login along |
+| Local development | the app, for the choreo in `.env`; or paste a session token at `/?variant=token` | LeanScope account, also with a token |
 
-`/?variant=token` (linked on the login page, `/apps` and `/setup`; also `/connect`) joins a running
-session: paste its token or its whole address. The token never gets onto the app's address.
+`/?variant=token` (linked on `/apps` and `/setup`; also `/connect`) joins a running
+session: paste its token or its whole address. It asks for a login first. The token never gets onto the app's address.
 
 The survey data (catalog, cross-tabs, sample questions) always comes through the session's MCP
 gateway: the session presents the data server's credential, the browser holds none. Only who starts

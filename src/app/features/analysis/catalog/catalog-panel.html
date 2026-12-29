@@ -11,11 +11,7 @@
 </header>
 <app-questionnaire-dialog #questionnaire [text]="catalog.questionnaire()" />
 
-<label class="search">
-  <ds-icon name="search" />
-  <span class="sr-only">Variablen durchsuchen</span>
-  <input type="search" placeholder="Variable suchen, z. B. Wechsel" [value]="query()" (input)="query.set($any($event.target).value)" />
-</label>
+<ds-search-field [(text)]="query" label="Variablen durchsuchen" placeholder="Variable suchen, z. B. Wechsel" />
 
 @if (refineTitle()) {
   <p class="hint">Wählen Sie eine Variable, um <strong>„{{ refineTitle() }}“</strong> zu filtern oder aufzuschlüsseln.</p>

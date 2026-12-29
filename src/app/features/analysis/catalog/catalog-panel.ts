@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { DsButton, DsCodePill, DsIcon, DsSkeleton } from '@leanscope/app-kit-angular/design-system';
+import { DsButton, DsCodePill, DsIcon, DsSearchField, DsSkeleton } from '@leanscope/app-kit-angular/design-system';
 import { CatalogService } from '../../shared/data/catalog.service';
 import type { AnswerOption, CatalogQuestion } from '../../shared/data/questionnaire';
 import { VariableStyleService } from '../../shared/data/variable-style';
@@ -22,7 +22,7 @@ const KIND: Record<CatalogQuestion['kind'], string> = {
 @Component({
   selector: 'app-catalog-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DsButton, DsCodePill, DsIcon, DsSkeleton, QuestionnaireDialog],
+  imports: [DsButton, DsCodePill, DsIcon, DsSearchField, DsSkeleton, QuestionnaireDialog],
   templateUrl: './catalog-panel.html',
   styleUrl: './catalog-panel.scss',
 })

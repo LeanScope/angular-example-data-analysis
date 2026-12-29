@@ -35,7 +35,8 @@ session. All three ways must keep working:
    gate. `features/report/print-bridge.ts` talks to that host by `postMessage`: don't rename its
    message types.
 2. **LeanScope launches it as an app resource** (see "Launch from LeanScope classic"): the user is
-   signed in, or LeanScope hands over the session token.
+   signed in, or LeanScope hands over the session token and, with a one-time code, the login. Outside
+   an iframe a token alone is not enough (`loginRequired`).
 3. **Local development:** a session of the choreo in `.env`, or a token pasted at `/?variant=token` (also `/connect`).
 
 As an app resource (way 2) the session has no credential for a data MCP server outside LeanScope: the

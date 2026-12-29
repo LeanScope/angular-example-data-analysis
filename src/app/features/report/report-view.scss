@@ -1,4 +1,4 @@
-// A4 landscape: 297 × 210 mm. Screen shows the same pages on a grey desk, so what you see is
+// A4 landscape: 297 × 210 mm. Screen shows the same pages on the app's background, so what you see is
 // what the PDF gets.
 :host {
   // Fills the analyse page below its header and scrolls on its own.
@@ -6,7 +6,6 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  background: var(--color-surface-sunken);
 }
 
 .toolbar {
@@ -342,5 +341,10 @@ h2 {
     break-after: page;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+
+    // A break after the last sheet would add an empty page to the PDF.
+    &:last-child {
+      break-after: auto;
+    }
   }
 }

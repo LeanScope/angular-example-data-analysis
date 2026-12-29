@@ -29,7 +29,8 @@ export class SessionOpener {
       if (await this.session.attach(token)) await this.session.begin();
     } else if (this.launch.address()) {
       if (this.auth.signedIn()) await this.launcher.open();
-      else void this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+      // Nobody is signed in, or the login ran out on the way.
+      if (!this.auth.signedIn()) void this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
     } else {
       await this.session.start();
     }

@@ -1,6 +1,6 @@
 import { Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import { createActor } from 'xstate';
-import { LeanScopeSessionService } from '@leanscope/app-kit-angular';
+import { LeanScopeLaunch, LeanScopeSessionService } from '@leanscope/app-kit-angular';
 import { SessionOpener } from '../../shared/session-opener';
 import { describeSessionProblem } from '../../shared/session-problem';
 import type { Finding } from '../../shared/finding/finding.types';
@@ -20,6 +20,7 @@ export class AnalysisFacade {
   private readonly transitions = inject(ViewTransitionService);
   private readonly boardService = inject(BoardService);
   private readonly session = inject(LeanScopeSessionService);
+  private readonly launch = inject(LeanScopeLaunch);
   private readonly opener = inject(SessionOpener);
   private readonly actor = createActor(
     analysisMachine.provide({ actors: { session: sessionLogic(this.session, () => this.opener.open(), inject(Injector)) } }),
@@ -64,6 +65,8 @@ export class AnalysisFacade {
   readonly canRestore = computed(() => !!this.context().cleared);
 
   private started = false;
+  /** The app and session `start()` was for (`openedFor`). */
+  private startedFor = '';
   private readonly running = signal(false);
 
   constructor() {
@@ -86,8 +89,23 @@ export class AnalysisFacade {
   start(): void {
     if (this.started) return;
     this.started = true;
+    this.startedFor = this.openedFor();
     this.actor.start();
     this.running.set(true);
+  }
+
+  /**
+   * The analysis runs for another app or session than the page is opened for now (the user went
+   * "Home" and picked another app), or it never got a session (it asked for the login first). It
+   * runs once per page load, so only a new load shows the right one.
+   */
+  outdated(): boolean {
+    return this.started && (this.startedFor !== this.openedFor() || !this.session.session());
+  }
+
+  private openedFor(): string {
+    const address = this.launch.address();
+    return JSON.stringify([address?.repositoryId, address?.app, this.launch.sessionToken()]);
   }
 
   ask(text: string): void {

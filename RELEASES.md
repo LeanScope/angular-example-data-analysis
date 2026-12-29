@@ -1,5 +1,24 @@
 # Release notes
 
+## 0.14.0 — 2026-12-29
+
+One frame for this app and the group discussion; it comes from the App Kit.
+
+- **New top bar**: logo, breadcrumb, the session's light without a text (its meaning is in the hover
+  tip), the user's picture with "Abmelden", and the LeanScope logo, which links to leanscope.ai. It is
+  hidden inside a host's iframe. The picture is the user's Gravatar, or else the initials.
+- **"Home" leads to `/apps`**, and picking another app there opens that app's session.
+- **A login is always needed**, also with the token of a running session: pasted at `/?variant=token`,
+  scanned as a QR code, or on the address. The session then opens right away. Only inside a host's
+  iframe is the token still enough.
+- **Launched from LeanScope, the app takes the login along** (agent server 0.222.0): no second login.
+  It lasts about an hour. The session goes on after that; opening another app then asks for a login.
+- The tabs keep their place in every view, and one white pill slides between them.
+- **The warm gradient is the background everywhere**, also behind the report, and no box shows around
+  the question field.
+- The PDF of the report no longer ends with an empty page.
+- The app installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.9.
+
 ## 0.13.0 — 2026-12-28
 
 - **`/?variant=token` opens the page that joins a running session**, `/?variant=login` the login

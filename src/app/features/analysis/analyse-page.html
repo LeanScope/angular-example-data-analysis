@@ -1,43 +1,40 @@
-<header class="top">
-  @if (facade.view() === 'ask') {
-    <button ds-button variant="ghost" size="icon" type="button" class="catalog-toggle"
-      aria-controls="variable-catalog" [attr.aria-expanded]="catalogOpen()"
-      [attr.aria-label]="catalogOpen() ? 'Datensatz ausblenden' : 'Datensatz einblenden'"
-      [title]="catalogOpen() ? 'Datensatz ausblenden' : 'Datensatz einblenden'"
-      (click)="catalogOpen.set(!catalogOpen())">
-      <ds-icon [name]="catalogOpen() ? 'panel-left-close' : 'panel-left-open'" />
-    </button>
-  }
+<ls-section-bar>
+  <ls-panel-toggle
+    lsBarStart
+    class="catalog-toggle"
+    side="left"
+    controls="variable-catalog"
+    showLabel="Datensatz einblenden"
+    hideLabel="Datensatz ausblenden"
+    [(open)]="catalogOpen"
+    [available]="facade.view() === 'ask'"
+  />
 
-  <nav class="tabs" aria-label="Ansicht">
+  <nav lsNavTabs aria-label="Ansicht">
     <button type="button" [attr.aria-current]="facade.view() === 'ask' ? 'page' : null" (click)="facade.showAsk()">
-      <ds-icon name="spark" /> Fragen
+      <ds-icon name="spark" /> <span class="tab-label">Fragen</span>
     </button>
     <button type="button" [attr.aria-current]="facade.view() === 'board' ? 'page' : null" (click)="facade.showBoard()">
-      <ds-icon name="board" /> Dashboard
+      <ds-icon name="board" /> <span class="tab-label">Dashboard</span>
       @if (facade.tiles().length) { <span class="badge">{{ facade.tiles().length }}</span> }
     </button>
     <button type="button" [attr.aria-current]="facade.view() === 'report' ? 'page' : null" (click)="facade.showReport()">
-      <ds-icon name="report" /> Report
+      <ds-icon name="report" /> <span class="tab-label">Report</span>
     </button>
   </nav>
 
-  <div class="top-end">
-    <span class="status" lsSessionLed appName="Dashboard" [appVersion]="appVersion"
-      [attr.data-state]="facade.problem()?.tone === 'error' ? 'error' : facade.sessionState()" role="status">
-      <span class="status-label">
-        @switch (facade.sessionState()) {
-          @case ('connecting') { Verbinde … }
-          @case ('thinking') { Analysiert … }
-          @case ('ready') { Bereit }
-          @case ('error') { Unterbrochen }
-          @case ('ended') { {{ facade.problem()?.tone === 'error' ? 'Fehler' : 'Beendet' }} }
-        }
-      </span>
-    </span>
-    <img class="leanscope" src="leanscope-logo.svg" alt="LeanScope" title="Built on LeanScope" />
-  </div>
-</header>
+  <!-- The session's light sits in the shell's header; without a shell (embedded) it is here. -->
+  @if (shell.embedded) {
+    @let light = status();
+    <ls-session-light
+      lsBarEnd
+      [state]="light.state"
+      [label]="light.label"
+      [appName]="light.appName"
+      [appVersion]="light.appVersion"
+    />
+  }
+</ls-section-bar>
 
 @if (facade.problem(); as problem) {
   <app-session-problem-banner [problem]="problem" [diagnosticsUrl]="facade.diagnosticsUrl()"
