@@ -24,9 +24,9 @@ starter [angular-example-quickstart](https://github.com/LeanScope/angular-exampl
 |---|---|---|
 | Embedded by a host application, in an iframe with `?sessionToken=…` | the host (`POST /api/v1/plugins/run-choreo`, with the data server's token in `mcpTokens`) | none |
 | Launched from LeanScope as an app resource (Custom Agentic Session App) | the agent server, for the signed-in user | LeanScope account; a launch from LeanScope brings the login along |
-| Local development | the agent server, for the app picked at `/apps`; or paste a session token at `/?variant=token` | LeanScope account, also with a token |
+| Local development | the agent server, for the app picked on the start page; or paste a session token at `/?variant=token` | LeanScope account, also with a token |
 
-`/?variant=token` (the start of an app opened directly; also `/connect`) joins a running
+`/?variant=token` (also `/connect`) joins a running
 session: paste its token or its whole address. It asks for a login first. The token never gets onto the app's address.
 
 The survey data (catalog, cross-tabs, sample questions) always comes through the session's MCP
@@ -51,8 +51,10 @@ running session, e.g. one a host started.
 3. Connect your coding agent: open the folder in Claude Code, accept the Agent Kit plugin, enter
    your token when it asks and start a new session. Other clients: see below.
 4. `npm start` and open http://localhost:4202. The port is this app's own, so it runs next to the
-   quickstart (4200) and the group discussion example (4201). Open
-   http://localhost:4202/apps to sign in and pick an app; nothing in the app links there.
+   quickstart (4200) and the group discussion example (4201). After
+   the login it lists the app resources that open at this address: those whose own theme has
+   `uiBaseUrl = http://localhost:4202/` (agent server 0.224.0). An app resource with `variant = token`
+   goes on to the page for a session token. `/apps` lists the apps of every address.
 
 A choreo without an app resource runs locally when `.env` also names it
 (`LEANSCOPE_CHOREO_SCENARIO_GUID`, `LEANSCOPE_REPOSITORY_ID`); `/` then always opens this choreo.
@@ -96,7 +98,7 @@ src/app/features/
   analysis/                    the page: composer, answers, board, cross-tab builder, catalog, state
   report/                      the report and its PDF export
   shared/                      charts, cross-tabs, data MCP client, session opener
-  login/, launch/              sign-in, the start page's guard, the app picker at /apps (local development)
+  login/, launch/              sign-in, the start page's guard, where an app opened directly starts
 src/app/pages/                 /setup and the debug session view
 ```
 
