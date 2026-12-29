@@ -22,9 +22,9 @@ import { BrandService, DsButton } from '@leanscope/app-kit-angular/design-system
       } @else {
         @if (missing.length === 0) {
           <p>Die Konfiguration ist vollständig.</p>
-          <a ds-button routerLink="/">Zur Analyse</a>
+          <a ds-button routerLink="/">Zur App</a>
         } @else {
-          <p>Für eine eigene Sitzung (ohne Host-Anwendung) fehlt noch:</p>
+          <p>Für die Anmeldung fehlt noch:</p>
           <ul>
             @for (item of missing; track item) {
               <li>{{ item }}</li>

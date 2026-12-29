@@ -81,6 +81,16 @@ describe('AnalysePage', () => {
     expect(shell.status()).toBeNull();
   });
 
+  it('shows the questions on "Home", and leaves the shell nothing behind', async () => {
+    const shell = TestBed.inject(ShellContext);
+    const facade = TestBed.inject(AnalysisFacade);
+    facade.setView('report');
+    shell.home()!();
+    expect(facade.view()).toBe('ask');
+    fixture.destroy();
+    expect(shell.home()).toBeNull();
+  });
+
   it('names its sections in tabs that stay when the catalog has no place in one', async () => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('ls-section-bar nav button')];
     expect(tabs.map((tab) => tab.textContent!.trim())).toEqual(['Fragen', 'Dashboard', 'Report']);
