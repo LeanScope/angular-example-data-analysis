@@ -98,8 +98,11 @@ export class AnalysePage implements OnInit {
     const shell = this.shell;
     effect(() => shell.status.set(this.status()));
     effect(() => shell.crumbs.set([{ label: this.launch.app()?.title || 'Datenanalyse' }]));
+    // "Home" and the logo: the questions, in the same session.
+    shell.home.set(() => this.facade.setView('ask'));
     inject(DestroyRef).onDestroy(() => {
       shell.status.set(null);
+      shell.home.set(null);
       shell.crumbs.set([]);
     });
 

@@ -35,11 +35,12 @@ export const routes: Routes = [
   {
     // The analysis. It shows the session a host handed over (`?sessionToken=…`), the session of
     // the app resource the address names (`?repo=…&app=…`), or, in local development, a session
-    // of the choreo in `.env`. A deployed app opened directly goes on to `/apps` (see entryGuard).
+    // of the choreo in `.env`. A deployed app opened directly goes on to
+    // `/?variant=token` (see entryGuard).
     //
     // It sits in the app shell of the kit (logo, breadcrumb, session light, account), which steps
-    // aside on its own when the app is embedded in an iframe. "Home" leaves the app's address, so
-    // the guard runs again when the query changes, and goes on to `/apps`.
+    // aside on its own when the app is embedded in an iframe. The guard runs again when the
+    // query changes, so another app's address opens that app's session.
     path: '',
     pathMatch: 'full',
     canActivate: [entryGuard],
@@ -54,7 +55,8 @@ export const routes: Routes = [
     ],
   },
   {
-    // The app resources (Custom Agentic Session Apps) of this app the user reaches.
+    // Every app resource (Custom Agentic Session App) the user reaches, in all repositories. For
+    // local development: nothing links here.
     path: 'apps',
     canActivate: [authGuard],
     loadComponent: () => import('./features/launch/launch-page').then((m) => m.LaunchPage),

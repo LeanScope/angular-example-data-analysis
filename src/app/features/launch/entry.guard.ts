@@ -9,8 +9,9 @@ import { LEANSCOPE_CONFIG, LeanScopeLaunch, authGuard } from '@leanscope/app-kit
  * - a build-time choreo or repository (LEANSCOPE_CHOREO_SCENARIO_GUID, LEANSCOPE_REPOSITORY_ID:
  *   local development, or a deployment for one repository).
  *
- * Otherwise (a deployed app opened directly) it goes to `/apps`, the picker of the app
- * resources the user reaches.
+ * Otherwise (a deployed app opened directly) it goes to `/?variant=token`, where the token of a
+ * running session opens it. Apps are normally opened from LeanScope; the list of all apps the user
+ * reaches (`/apps`) is no page of one app, so nothing leads there.
  */
 export const entryGuard: CanActivateFn = (route, state) => {
   const launch = inject(LeanScopeLaunch);
@@ -22,7 +23,7 @@ export const entryGuard: CanActivateFn = (route, state) => {
     !!launch.sessionToken() ||
     !!route.queryParamMap.get('sessionToken')?.trim() ||
     builtFor(inject(LEANSCOPE_CONFIG));
-  return direct ? authGuard(route, state) : inject(Router).createUrlTree(['/apps']);
+  return direct ? authGuard(route, state) : inject(Router).createUrlTree(['/'], { queryParams: { variant: 'token' } });
 };
 
 function builtFor(config: { choreoScenarioGuid?: string; repositoryId?: string }): boolean {
