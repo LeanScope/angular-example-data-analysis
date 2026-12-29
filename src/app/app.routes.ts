@@ -12,9 +12,10 @@ export const routes: Routes = [
     title: 'Anmelden',
   },
   {
-    // Joins a running session with its token or address, pasted into a masked field. No guard: the
-    // token is the authorization.
+    // Joins a running session with its token or address, pasted into a masked field, after the
+    // login (`loginRequired`): the session then opens right away.
     path: 'connect',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('@leanscope/app-kit-angular/ui').then((m) => m.SessionConnectPage),
     title: 'Mit Session verbinden',
@@ -26,6 +27,7 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     canMatch: [entryVariantGuard('token')],
+    canActivate: [authGuard],
     loadComponent: () =>
       import('@leanscope/app-kit-angular/ui').then((m) => m.SessionConnectPage),
     title: 'Mit Session verbinden',
@@ -34,11 +36,22 @@ export const routes: Routes = [
     // The analysis. It shows the session a host handed over (`?sessionToken=…`), the session of
     // the app resource the address names (`?repo=…&app=…`), or, in local development, a session
     // of the choreo in `.env`. A deployed app opened directly goes on to `/apps` (see entryGuard).
+    //
+    // It sits in the app shell of the kit (logo, breadcrumb, session light, account), which steps
+    // aside on its own when the app is embedded in an iframe. "Home" leaves the app's address, so
+    // the guard runs again when the query changes, and goes on to `/apps`.
     path: '',
     pathMatch: 'full',
     canActivate: [entryGuard],
-    loadComponent: () => import('./features/analysis/analyse-page').then((m) => m.AnalysePage),
-    title: 'Analyse',
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+    loadComponent: () => import('@leanscope/app-kit-angular/ui').then((m) => m.AppShell),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/analysis/analyse-page').then((m) => m.AnalysePage),
+        title: 'Analyse',
+      },
+    ],
   },
   {
     // The app resources (Custom Agentic Session Apps) of this app the user reaches.

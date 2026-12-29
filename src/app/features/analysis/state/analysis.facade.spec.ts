@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { LeanScopeSessionService } from '@leanscope/app-kit-angular';
+import { LeanScopeLaunch, LeanScopeSessionService } from '@leanscope/app-kit-angular';
 import { ProjectScopeService } from '../../shared/data/project-scope.service';
 import { SessionOpener } from '../../shared/session-opener';
 import { AnalysisFacade } from './analysis.facade';
+
+const launch = { address: () => null, sessionToken: () => null };
 
 function stubSession() {
   return {
@@ -26,7 +28,7 @@ function stubSession() {
 describe('AnalysisFacade', () => {
   it('is app-wide and starts the session only once', () => {
     const session = stubSession();
-    TestBed.configureTestingModule({ providers: [{ provide: LeanScopeSessionService, useValue: session }, { provide: ProjectScopeService, useValue: { scope: signal(null), ready: async () => null } }, { provide: SessionOpener, useValue: { open: session.start } }] });
+    TestBed.configureTestingModule({ providers: [{ provide: LeanScopeLaunch, useValue: launch }, { provide: LeanScopeSessionService, useValue: session }, { provide: ProjectScopeService, useValue: { scope: signal(null), ready: async () => null } }, { provide: SessionOpener, useValue: { open: session.start } }] });
     const facade = TestBed.inject(AnalysisFacade);
     facade.start();
     facade.start();
@@ -36,7 +38,7 @@ describe('AnalysisFacade', () => {
 
   it('switches to the report view and back', () => {
     const session = stubSession();
-    TestBed.configureTestingModule({ providers: [{ provide: LeanScopeSessionService, useValue: session }, { provide: ProjectScopeService, useValue: { scope: signal(null), ready: async () => null } }, { provide: SessionOpener, useValue: { open: session.start } }] });
+    TestBed.configureTestingModule({ providers: [{ provide: LeanScopeLaunch, useValue: launch }, { provide: LeanScopeSessionService, useValue: session }, { provide: ProjectScopeService, useValue: { scope: signal(null), ready: async () => null } }, { provide: SessionOpener, useValue: { open: session.start } }] });
     const facade = TestBed.inject(AnalysisFacade);
     facade.start();
     facade.setView('report');
@@ -48,7 +50,7 @@ describe('AnalysisFacade', () => {
     localStorage.setItem('mindline.hidden.tok', JSON.stringify(['h9']));
     const session = stubSession();
     session.session.set({ sessionToken: 'tok' });
-    TestBed.configureTestingModule({ providers: [{ provide: LeanScopeSessionService, useValue: session }, { provide: ProjectScopeService, useValue: { scope: signal(null), ready: async () => null } }, { provide: SessionOpener, useValue: { open: session.start } }] });
+    TestBed.configureTestingModule({ providers: [{ provide: LeanScopeLaunch, useValue: launch }, { provide: LeanScopeSessionService, useValue: session }, { provide: ProjectScopeService, useValue: { scope: signal(null), ready: async () => null } }, { provide: SessionOpener, useValue: { open: session.start } }] });
     const facade = TestBed.inject(AnalysisFacade);
     facade.start();
     TestBed.tick();

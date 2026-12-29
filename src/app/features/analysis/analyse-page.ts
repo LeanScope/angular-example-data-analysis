@@ -3,6 +3,7 @@ import {
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   effect,
@@ -16,8 +17,9 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LsChatExamples, LsChatExamplesDrawer, LsChatThinkingCard } from '@leanscope/app-kit-angular/chat';
-import { DsButton, DsIcon } from '@leanscope/app-kit-angular/design-system';
-import { SessionLed } from '@leanscope/app-kit-angular/ui';
+import { LEANSCOPE_REDIRECT, LeanScopeLaunch } from '@leanscope/app-kit-angular';
+import { DsButton, DsIcon, type DsStatusState } from '@leanscope/app-kit-angular/design-system';
+import { NavTabs, PanelToggle, SectionBar, SessionLight, ShellContext } from '@leanscope/app-kit-angular/ui';
 import { APP_VERSION } from '../shared/app-version';
 import { ReportView } from '../report/report-view';
 import { AnswerCard } from './answer/answer-card';
@@ -31,17 +33,38 @@ import { SessionProblemBanner } from './session-problem/session-problem-banner';
 import type { AnalysisView, AnswerRecord } from './state/analysis.machine';
 import { AnalysisFacade } from './state/analysis.facade';
 
+/** What the session's light shows, by the session's state. */
+const STATUS: Record<ReturnType<AnalysisFacade['sessionState']>, [DsStatusState, string]> = {
+  connecting: ['idle', 'Verbinde …'],
+  thinking: ['thinking', 'Analysiert …'],
+  ready: ['ready', 'Bereit'],
+  error: ['error', 'Unterbrochen'],
+  ended: ['idle', 'Beendet'],
+};
+
 @Component({
   selector: 'app-analyse-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AnswerCard, AskBar, BoardView, CatalogPanel, CrosstabBuilder, DsButton, DsIcon, LsChatExamples, LsChatExamplesDrawer, LsChatThinkingCard, ReportView, SessionLed, SessionProblemBanner],
+  imports: [AnswerCard, AskBar, BoardView, CatalogPanel, CrosstabBuilder, DsButton, DsIcon, LsChatExamples, LsChatExamplesDrawer, LsChatThinkingCard, NavTabs, PanelToggle, ReportView, SectionBar, SessionLight, SessionProblemBanner],
   templateUrl: './analyse-page.html',
   styleUrl: './analyse-page.scss',
 })
 export class AnalysePage implements OnInit {
   protected readonly facade = inject(AnalysisFacade);
   protected readonly examples = inject(ExamplesService);
-  protected readonly appVersion = APP_VERSION;
+  protected readonly shell = inject(ShellContext);
+  private readonly launch = inject(LeanScopeLaunch);
+  /** The session's light, in the shell's header (embedded: in the section bar). */
+  protected readonly status = computed(() => {
+    const failed = this.facade.problem()?.tone === 'error';
+    const [state, label] = STATUS[this.facade.sessionState()];
+    return {
+      state: failed ? ('error' as const) : state,
+      label: failed && this.facade.sessionState() === 'ended' ? 'Fehler' : label,
+      appName: 'Dashboard',
+      appVersion: APP_VERSION,
+    };
+  });
   protected readonly draft = signal('');
   protected readonly catalogOpen = signal(true);
   /** The answer being refined ("Vertiefen"), null for a fresh question. */
@@ -72,6 +95,13 @@ export class AnalysePage implements OnInit {
 
   constructor() {
     this.followLatest();
+    const shell = this.shell;
+    effect(() => shell.status.set(this.status()));
+    effect(() => shell.crumbs.set([{ label: this.launch.app()?.title || 'Datenanalyse' }]));
+    inject(DestroyRef).onDestroy(() => {
+      shell.status.set(null);
+      shell.crumbs.set([]);
+    });
 
     // Dragging an answer value: the builder drawer hides the question field, so it closes.
     effect(() => {
@@ -81,6 +111,7 @@ export class AnalysePage implements OnInit {
     // The view lives in the URL (?view=board|report), so reloads and links keep it.
     const route = inject(ActivatedRoute);
     const router = inject(Router);
+    if (this.facade.outdated()) inject(LEANSCOPE_REDIRECT)(window.location.href.split('#')[0]);
     this.facade.start(); // once per app; the actor must run before it takes the view
     const fromUrl = route.snapshot.queryParamMap.get('view');
     if (isView(fromUrl)) this.facade.setView(fromUrl);

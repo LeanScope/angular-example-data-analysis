@@ -3,21 +3,28 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { DsIcon } from '@leanscope/app-kit-angular/design-system';
-import { LeanScopeSessionService } from '@leanscope/app-kit-angular';
+import { LEANSCOPE_CONFIG, LEANSCOPE_REDIRECT, LeanScopeLaunch, LeanScopeSessionService } from '@leanscope/app-kit-angular';
+import { ShellContext } from '@leanscope/app-kit-angular/ui';
 import { CatalogService } from '../shared/data/catalog.service';
 import { ProjectScopeService } from '../shared/data/project-scope.service';
 import { buildCatalog } from '../shared/data/questionnaire';
 import { AnalysePage } from './analyse-page';
+import { AnalysisFacade } from './state/analysis.facade';
 import { ExamplesService } from './composer/examples.service';
 import { SessionOpener } from '../shared/session-opener';
 
-describe('AnalysePage catalog toggle', () => {
+describe('AnalysePage', () => {
   let fixture: ComponentFixture<AnalysePage>;
   let root: HTMLElement;
+  const redirect = vi.fn();
   let catalog: Pick<CatalogService, 'catalog' | 'status' | 'questionnaire' | 'load'>;
   const toggleIcon = () => fixture.debugElement.query(By.css('.catalog-toggle ds-icon')).injector.get(DsIcon).name();
 
+  const session = signal<{ sessionToken: string } | null>(null);
+
   beforeEach(async () => {
+    redirect.mockClear();
+    session.set(null);
     catalog = {
       catalog: signal(buildCatalog(
         '| 1. | BASIS |\n| A2 | Alter |\n| | Wie alt sind Sie? |\n| A3 | KAUFFREQUENZ SÜSSWAREN - ONLINE/OFFLINE |\n| A4 | E-Mobilität |\n| S44 | Segmente |\n| | Kundensegmente |',
@@ -31,6 +38,8 @@ describe('AnalysePage catalog toggle', () => {
       imports: [AnalysePage],
       providers: [
         provideRouter([]),
+        { provide: LEANSCOPE_CONFIG, useValue: { agentServerUrl: '', choreoScenarioGuid: '', repositoryId: '' } },
+        { provide: LEANSCOPE_REDIRECT, useValue: redirect },
         { provide: CatalogService, useValue: catalog },
         { provide: ProjectScopeService, useValue: { scope: signal(null), ready: async () => null } },
         { provide: SessionOpener, useValue: { open: vi.fn(async () => undefined) } },
@@ -51,7 +60,7 @@ describe('AnalysePage catalog toggle', () => {
             endError: signal(null),
             notice: signal(null),
             dismissNotice: vi.fn(),
-            session: signal(null),
+            session,
             diagnosticsUrl: signal(null),
           },
         },
@@ -62,20 +71,49 @@ describe('AnalysePage catalog toggle', () => {
     await fixture.whenStable();
   });
 
-  it('omits the app logo and title from the header', () => {
-    const header = root.querySelector<HTMLElement>('.top')!;
-    expect(header.querySelector('img:not(.leanscope)')).toBeNull();
-    expect(header.textContent).not.toContain('Datenanalyse');
+  it('leaves logo and light to the shell, and tells it the app and the session state', async () => {
+    const shell = TestBed.inject(ShellContext);
+    expect(root.querySelector('img')).toBeNull();
+    expect(root.querySelector('ls-session-light')).toBeNull();
+    expect(shell.crumbs()).toEqual([{ label: 'Datenanalyse' }]);
+    expect(shell.status()).toMatchObject({ state: 'idle', label: 'Verbinde …', appName: 'Dashboard' });
+    fixture.destroy();
+    expect(shell.status()).toBeNull();
   });
 
-  it('shows the LeanScope logo next to the status LED', () => {
-    const end = root.querySelector<HTMLElement>('.top .top-end')!;
-    expect(end.querySelector('.status')).not.toBeNull();
-    expect(end.querySelector('img.leanscope')?.getAttribute('src')).toBe('leanscope-logo.svg');
+  it('names its sections in tabs that stay when the catalog has no place in one', async () => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('ls-section-bar nav button')];
+    expect(tabs.map((tab) => tab.textContent!.trim())).toEqual(['Fragen', 'Dashboard', 'Report']);
+    const toggle = root.querySelector<HTMLElement>('.catalog-toggle')!;
+    expect(toggle.style.visibility).toBe('');
+    TestBed.inject(AnalysisFacade).setView('board');
+    await fixture.whenStable();
+    expect(root.querySelector('.catalog-toggle')).toBe(toggle);
+    expect([toggle.style.visibility, toggle.hasAttribute('inert')]).toEqual(['hidden', true]);
+    expect(tabs[1].getAttribute('aria-current')).toBe('page');
+  });
+
+  it('embedded, the light sits at the right end of the bar', async () => {
+    fixture.destroy();
+    Object.defineProperty(TestBed.inject(ShellContext), 'embedded', { value: true });
+    const embedded = TestBed.createComponent(AnalysePage);
+    await embedded.whenStable();
+    const end = (embedded.nativeElement as HTMLElement).querySelector('ls-section-bar .end')!;
+    expect(end.lastElementChild!.localName).toBe('ls-session-light');
+  });
+
+  it('loads anew when it is opened for another app than the analysis runs for', async () => {
+    session.set({ sessionToken: 't' });
+    fixture.destroy();
+    TestBed.createComponent(AnalysePage).destroy();
+    expect(redirect).not.toHaveBeenCalled();
+    TestBed.inject(LeanScopeLaunch).locate('?repo=7&app=other');
+    TestBed.createComponent(AnalysePage).destroy();
+    expect(redirect).toHaveBeenCalledTimes(1);
   });
 
   it('starts expanded with an accessible control for the catalog', () => {
-    const toggle = root.querySelector<HTMLButtonElement>('.catalog-toggle')!;
+    const toggle = root.querySelector<HTMLButtonElement>('.catalog-toggle button')!;
     const panel = root.querySelector<HTMLElement>('#variable-catalog')!;
 
     expect(toggle.getAttribute('aria-controls')).toBe(panel.id);
@@ -88,7 +126,7 @@ describe('AnalysePage catalog toggle', () => {
   });
 
   it('collapses the catalog, flips the chevron, makes its controls inert and keeps focus on the toggle', async () => {
-    const toggle = root.querySelector<HTMLButtonElement>('.catalog-toggle')!;
+    const toggle = root.querySelector<HTMLButtonElement>('.catalog-toggle button')!;
     const closeIconPath = toggle.querySelector('path')!.getAttribute('d');
     toggle.focus();
     toggle.click();
@@ -114,7 +152,7 @@ describe('AnalysePage catalog toggle', () => {
     await fixture.whenStable();
     expect(panel.querySelector('.detail')).not.toBeNull();
 
-    const toggle = root.querySelector<HTMLButtonElement>('.catalog-toggle')!;
+    const toggle = root.querySelector<HTMLButtonElement>('.catalog-toggle button')!;
     toggle.click();
     await fixture.whenStable();
     toggle.click();
