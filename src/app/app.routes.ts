@@ -33,10 +33,22 @@ export const routes: Routes = [
     title: 'Mit Session verbinden',
   },
   {
+    // The start of the app opened directly (see entryGuard): the app resources whose theme names the
+    // address this app runs at, in local development e.g. http://localhost:4202/. A tile opens the
+    // app's address, `/?repo=…&app=…`.
+    path: '',
+    pathMatch: 'full',
+    canMatch: [entryVariantGuard('apps')],
+    canActivate: [authGuard],
+    data: { connectLink: true },
+    loadComponent: () => import('@leanscope/app-kit-angular/ui').then((m) => m.AppsPage),
+    title: 'Apps',
+  },
+  {
     // The analysis. It shows the session a host handed over (`?sessionToken=…`), the session of
     // the app resource the address names (`?repo=…&app=…`), or, in local development, a session
-    // of the choreo in `.env`. A deployed app opened directly goes on to
-    // `/?variant=token` (see entryGuard).
+    // of the choreo in `.env`. Opened directly, the app goes on to
+    // `/?variant=apps` (see entryGuard).
     //
     // It sits in the app shell of the kit (logo, breadcrumb, session light, account), which steps
     // aside on its own when the app is embedded in an iframe. The guard runs again when the
@@ -55,11 +67,12 @@ export const routes: Routes = [
     ],
   },
   {
-    // Every app resource (Custom Agentic Session App) the user reaches, in all repositories. For
+    // Every app resource (Custom Agentic Session App) the user reaches, of every address. For
     // local development: nothing links here.
     path: 'apps',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/launch/launch-page').then((m) => m.LaunchPage),
+    data: { scope: 'all', connectLink: true },
+    loadComponent: () => import('@leanscope/app-kit-angular/ui').then((m) => m.AppsPage),
     title: 'Apps',
   },
   // Old links still work: the analysis was at /analyse, the report a page of its own.

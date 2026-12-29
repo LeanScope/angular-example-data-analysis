@@ -1,5 +1,17 @@
 # Release notes
 
+## 0.16.0 — 2026-12-29
+
+- **Opened directly, the app lists the apps that open at its own address** after the login, and starts the
+  one picked. For local testing, give an app resource of its own the theme setting
+  `uiBaseUrl = http://localhost:4202/`.
+- **For the data:** an app resource with `variant = token` still goes on to the page for a session token, as
+  a session started here has no login for a survey data server that asks for one. The list links to that
+  page, too (`/?variant=token`).
+- Needs agent server 0.224.0. With an older one no app matches, and "Alle Apps zeigen" lists every app.
+- The list is the kit's `AppsPage`; `/apps` uses it for the apps of every address.
+- The app installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.11.
+
 ## 0.15.0 — 2026-12-29
 
 - **Opened directly, the app asks for the token of a running session** after the login. It used to list
