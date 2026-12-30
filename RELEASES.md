@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.16.3 — 2026-12-30
+
+- **The session countdown no longer stops at 0:00 while the session runs.** Launching the app again restarts
+  the session's clock, and the countdown follows it. That needs agent server 0.226.0; with an older one the
+  countdown disappears at 0:00 when the session goes on.
+- **The app notices when it missed the session's end**, e.g. while the device slept, and says that it is over.
+- The app installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.15.
+
 ## 0.16.2 — 2026-12-30
 
 - **The account is the right-most item of the top bar**, after the LeanScope logo, smaller and on white.
