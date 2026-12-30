@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.16.2 — 2026-12-30
+
+- **The account is the right-most item of the top bar**, after the LeanScope logo, smaller and on white.
+- **The session light's hover tip shows its QR code again**; in production builds it was an empty square.
+- **A sideways swipe on a trackpad no longer leaves the app.**
+- The app installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.14.
+
 ## 0.16.1 — 2026-12-29
 
 - **The list of apps moves while it is read**: the brand's busy line, as in the chat, stands before the
