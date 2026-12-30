@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.16.4 — 2026-12-30
+
+- **The page no longer moves when dragged past its edge**, on a phone or with a trackpad.
+- The app installs `@leanscope/app-kit-angular` and `@leanscope/app-kit-utils` 1.0.0-rc.16.
+
 ## 0.16.3 — 2026-12-30
 
 - **The session countdown no longer stops at 0:00 while the session runs.** Launching the app again restarts
